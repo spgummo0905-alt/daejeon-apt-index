@@ -63,6 +63,17 @@
   </ul>
   <p class="mc-fnote">역·학교·마트는 단지 중심에서 잰 직선거리예요</p>
   {% endif %}
+  {# V3-2 사실 4칸(휴대폰): 카드에 이미 있는 값만. 가까운 역, 학원가, 세대수, 준공. 값이 없는 칸은 통째로 숨김, 새 계산 없음 #}
+  {% set _hh = c.ki.hh if c.ki and c.ki.hh else none %}
+  {% set _hub = c.hub_name_raw if c.hub_name_raw is string and c.hub_min_raw is not nan else none %}
+  {% if has_fac or _hh or _hub or c.build_year %}
+  <dl class="mc-facts" aria-label="핵심 사실">
+    {% if f_sub is not none and f_sub == f_sub %}<div><dd>{{ dist(f_sub) }}</dd><dt>{{ tb[0].title if tb else "역" }}</dt></div>{% endif %}
+    {% if _hub %}<div><dd>{{ c.hub_min_raw | int }}분</dd><dt>{{ _hub }}</dt></div>{% endif %}
+    {% if _hh %}<div><dd>{{ "{:,}".format(_hh) }}</dd><dt>세대</dt></div>{% endif %}
+    {% if c.build_year %}<div><dd>{{ c.build_year }}</dd><dt>준공</dt></div>{% endif %}
+  </dl>
+  {% endif %}
   <div class="mc-under">
     <p class="mc-tip" data-mc-tip role="status" hidden></p>
     <div class="mc-prices">

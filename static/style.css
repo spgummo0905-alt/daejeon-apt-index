@@ -6171,3 +6171,34 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body[data-page="index"] .hm-h1, body[data-page="index"] .hm-sub { display: none; }
   body[data-page="index"] .hd-cards, body[data-page="index"] .hs-btn { display: none; }
 }
+
+/* V3-2 상세 첫 화면(폰): 카드를 평평한 정보 면으로, 위에서 아래로 이름 → 사실 4칸 → 가격(실거래 크게, 추정 작게). 마크업·저장·점수는 그대로이고 보이는 모양만 바꿈. 카드 장식(금속 테두리·일련번호·마름모)은 카드첩 화면 쪽에만 남음 */
+.mc-facts { display: none; }
+@media (max-width: 720px) {
+  body[data-page="apt"] .mc { --ink: var(--text); --sub: var(--muted); --glass: var(--surface-2, rgba(0,0,0,.04)); --line: var(--border); --track: rgba(127,127,127,.18);
+    padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: none; }
+  body[data-page="apt"] .mc-in { background: none; border-radius: 20px; padding: 18px 18px 14px; color: var(--text); }
+  body[data-page="apt"] .mc-in::before { display: none; }
+  body[data-page="apt"] .mc-emblem { width: 36px; height: 36px; font-size: 18px; }
+  body[data-page="apt"] .mc-title .mc-name { font-size: 24px; font-weight: 700; }
+  body[data-page="apt"] .mc-title p { color: var(--muted); font-size: 14px; }
+  body[data-page="apt"] .mc-score strong { font-size: 32px; font-weight: 700; color: var(--text); background: none; -webkit-text-fill-color: currentColor; }
+  body[data-page="apt"] .mc-score small, body[data-page="apt"] .mc-rk { color: var(--muted); }
+  body[data-page="apt"] .mc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin: 14px 0 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  body[data-page="apt"] .mc-facts > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; padding: 0 4px; min-width: 0; text-align: center; border-right: 1px solid var(--border); }
+  body[data-page="apt"] .mc-facts > div:last-child { border-right: 0; }
+  body[data-page="apt"] .mc-facts dd { margin: 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+  body[data-page="apt"] .mc-facts dt { font-size: 14px; color: var(--muted); line-height: 1.25; word-break: keep-all; }
+  body[data-page="apt"] .mc-foot, body[data-page="apt"] .mc-strip { display: none; }
+  body[data-page="apt"] .mc-under { margin-top: 14px; }
+  body[data-page="apt"] .mc-prices { grid-template-columns: 1fr; gap: 0; }
+  body[data-page="apt"] .mc-under .mc-price { background: none; border: 0; padding: 0; min-height: 0; border-radius: 0; }
+  body[data-page="apt"] .mc-under .mc-price b { font-size: 34px; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+  body[data-page="apt"] .mc-under .mc-price > span { color: var(--muted); }
+  body[data-page="apt"] .mc-est { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; margin-top: 10px; padding: 10px 0 0; min-height: 0; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 8px; }
+  body[data-page="apt"] .mc-est small, body[data-page="apt"] .mc-est span { font-size: 14px; color: var(--muted); }
+  body[data-page="apt"] .mc-est b { font-size: 18px; font-weight: 600; color: var(--text); }
+  body[data-page="apt"] .mc-pnote { color: var(--muted); }
+  body[data-page="apt"] .mc-est > span { display: none; }   /* "84㎡로 맞추면"과 같은 말이라 한 번만 */
+  body[data-page="apt"] .mc-badges { display: none; }       /* 학원가·세대수 배지는 위 사실 4칸과 같은 값 */
+}
