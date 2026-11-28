@@ -6202,3 +6202,22 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body[data-page="apt"] .mc-est > span { display: none; }   /* "84㎡로 맞추면"과 같은 말이라 한 번만 */
   body[data-page="apt"] .mc-badges { display: none; }       /* 학원가·세대수 배지는 위 사실 4칸과 같은 값 */
 }
+
+/* V3-3 상세 점수 근거(폰): '전체 평가 펼치기'를 누르지 않아도 항목별 점수 막대가 첫 화면 아래에 바로 보임. 버튼은 화면에서만 숨기고 마크업·스크립트·계산은 그대로 */
+@media (max-width: 719px) {
+  body[data-page="apt"] .mc-more-btn { display: none; }
+  body[data-page="apt"] .mc-more[hidden] { display: block !important; }   /* 전역 [hidden] 규칙을 이겨야 폰에서 항상 보임 */
+  body[data-page="apt"] .mc-key { display: none; }
+  body[data-page="apt"] .mc-more { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
+  body[data-page="apt"] .mc-stats { margin: 0; gap: 4px; }
+  body[data-page="apt"] .mc-stats > div { grid-template-columns: 112px minmax(0, 1fr) 34px; min-height: 44px; align-items: center; }
+  body[data-page="apt"] .mc-stats .n { font-size: 15px; font-weight: 600; color: var(--text); }
+  body[data-page="apt"] .mc-stats .v { font-size: 16px; font-weight: 700; color: var(--text); }
+  body[data-page="apt"] .mc-stats .bar { height: 8px; background: var(--track); }
+  body[data-page="apt"] .mc-stats .bar i { background: var(--accent); }
+  body[data-page="apt"] .mc-stats > div.mc-grp { min-height: 0; color: var(--muted); font-size: 14px; }
+  body[data-page="apt"] .mc-stats > div.mc-grp span, body[data-page="apt"] .mc-stats > div.mc-grp em { font-size: 14px; font-weight: 600; color: var(--muted); }
+  body[data-page="apt"] .mc-stats .ds { color: var(--muted); font-size: 14px; }
+  body[data-page="apt"] .mc-ev { display: none; }   /* 실거래 근거 블록은 위 가격과 아래 '최근 거래'에 같은 값이 있음 */
+  body[data-page="apt"] .mc-stats > div.ref, body[data-page="apt"] .mc-stats > div.mc-grp:not(:first-child) { display: none; }   /* 참고 지표(거래량·신축도·입지 대비 가격)는 아래 '종합 지수는 어떻게 계산됐을까요?'에 그대로 있음 */
+}
