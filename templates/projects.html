@@ -52,8 +52,10 @@
           <button class="btn ghost sm" type="button" data-pj-toggle></button>
         </div>
       </div>
+      <p class="pj-line" data-pj-line role="status"></p>
       <section class="pj-nv" data-pj-nv aria-label="다음 방문과 방문 순서" hidden></section>
       <dl class="pj-stats" data-pj-stats aria-label="프로젝트 현황"></dl>
+      <details class="pj-fold pj-fold-plan" data-pj-fold open><summary><b>방문 계획</b><span data-pj-fold-s="plan"></span></summary>
       <section class="pj-plan" data-pj-plan aria-labelledby="pj-plan-t">
         <h3 id="pj-plan-t">방문 예정일</h3>
         <p class="pj-plan-state" data-pj-plan-state role="status"></p>
@@ -65,11 +67,16 @@
         </form>
         <p class="muted pj-plan-note">예정일은 가 볼 계획일 뿐이에요. 다녀온 날은 방문 기록에 따로 남아요.</p>
       </section>
+      </details>
       <ol class="pj-steps" data-pj-steps aria-label="진행 단계"></ol>
       <p class="pj-steps-note muted" id="pj-steps-note">순서는 상관없어요. 기록이 남은 것만 ✓ 로 표시해요.</p>
       <div class="pj-next" data-pj-next></div>
+      <details class="pj-fold pj-fold-sum" data-pj-fold open><summary><b>다녀온 기록</b><span data-pj-fold-s="rec"></span></summary>
       <section class="pj-sum" data-pj-summary aria-label="다녀온 뒤 정리" hidden></section>
+        <button type="button" class="btn sm pj-fold-btn" data-pj-history>방문 기록 남기기·보기</button>
+      </details>
 
+      <details class="pj-fold pj-fold-cands" data-pj-fold open><summary><b>후보</b><span data-pj-fold-s="cands"></span></summary>
       <div class="pj-cands">
         <div class="pj-cands-head"><h3>내 후보 <span data-pj-count></span></h3></div>
         <div class="pj-actions" data-pj-actions>
@@ -86,6 +93,7 @@
         <p class="sv-note" data-pj-order-note hidden>번호는 방문하려는 순서예요. ↑ ↓ 로 바꿀 수 있어요. 이동 거리나 시간은 계산하지 않아요.</p>
         <p class="sv-note">단지를 누르면 상세 정보와 현장 체크를 작업 패널에서 엽니다. 기존 현장 메모는 단지별 공통 기록이며, 날짜별 기록은 이 프로젝트에 따로 남길 수 있어요. 후보에서 빼거나 프로젝트를 보관해도 기록은 남습니다.</p>
       </div>
+      </details>
 
       <div class="pj-start" data-pj-start-bar hidden><button type="button" class="btn primary" data-pj-start><span data-pj-start-t>현장 체크 시작</span><span aria-hidden="true">›</span></button></div>
 
@@ -105,6 +113,7 @@
         <p class="sv-note">관심 단지에서도 바로 담을 수 있어요.</p>
         <div class="chips" data-pj-favs></div>
       </details>
+      <script>try{if(matchMedia("(max-width: 720px)").matches)document.querySelectorAll("[data-pj-fold]").forEach(function(d){d.removeAttribute("open")})}catch(e){}</script>
       <dialog class="pw-dialog" data-pj-workspace aria-labelledby="pw-title">
         <header class="pw-head"><div><p class="eyebrow">집 찾기 작업 패널</p><h2 id="pw-title" data-pw-title></h2></div><button type="button" class="btn ghost sm" data-pw-close>닫고 검색·후보로</button></header>
         <div class="pw-tabs" aria-label="프로젝트 작업">

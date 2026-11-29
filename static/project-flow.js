@@ -45,5 +45,25 @@
     const list = (order || []).filter(s => typeof s === "string"), k = list.indexOf(slug), isDone = s => s === slug || (done && done.has ? done.has(s) : false);
     return list.slice(k + 1).find(s => !isDone(s)) || list.find(s => !isDone(s)) || null;
   }
-  window.DJProjectFlow = { search, selection, url, kinds, visited, saved, nextUnvisited };
+  // V6-2 임장 화면의 큰 버튼 하나: 지금 상태(후보 수·다녀온 곳·담아 둔 곳·예정일)만으로 글자와 할 일을 정함. 판단·추천 없이 사실에서만.
+  // s = { n: 후보 수, went: 다녀온 곳 수, saved: 가져올 수 있는 담아 둔 곳 수, order: [쓸 수 있는 후보 slug], done: Set(다녀온 slug), names: {slug: 이름}, planned: 'YYYY-MM-DD'|'', today: 'YYYY-MM-DD' }
+  function nextStep(s) {
+    const n = s.n | 0, went = s.went | 0, saved = s.saved | 0, order = s.order || [], done = s.done || new Set(), names = s.names || {};
+    if (n === 0) return saved > 0
+      ? { id: "import", label: `담아 둔 ${saved}곳 가져오기`, msg: `관심 단지·임장 코스에 담아 둔 ${saved}곳이 있어요.` }
+      : { id: "find", label: "아파트 찾으러 가기", msg: "먼저 눈여겨본 아파트를 담아 보세요." };
+    if (n === 1) return { id: "find", label: "한 곳 더 담기", msg: "한 곳만 더 담으면 비교할 수 있어요." };
+    const left = order.filter(x => !done.has(x)), nx = left[0];
+    const field = x => ({ id: "field", slug: x, label: `${order.indexOf(x) + 1}번 ${names[x] || x} 현장 체크 시작` });
+    if (!went) return nx && s.planned && s.planned === s.today
+      ? { ...field(nx), msg: "오늘이 방문 예정일이에요." }
+      : { id: "order", label: "가 볼 순서 정하기", msg: "후보가 모였어요. 비교하고 가 볼 순서를 정해 보세요." };
+    if (nx) return { ...field(nx), msg: `${went}곳 다녀왔어요. 이어서 볼 단지가 있어요.` };
+    return { id: "organize", label: `다녀온 ${went}곳 정리하기`, msg: "후보를 모두 다녀왔어요. 기록을 모아 볼 수 있어요." };
+  }
+  // 맨 위 한 줄 현황: 있는 값만 이어 붙임(예정일이 없으면 그 칸은 없음)
+  function statusLine(n, went, planned, niceDate) {
+    return [`후보 ${n | 0}곳`, `다녀온 ${went | 0}곳`, planned ? `${niceDate(planned)} 예정` : ""].filter(Boolean).join(" · ");
+  }
+  window.DJProjectFlow = { search, selection, url, kinds, visited, saved, nextUnvisited, nextStep, statusLine };
 })();

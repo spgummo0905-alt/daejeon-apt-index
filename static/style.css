@@ -6455,3 +6455,46 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 /* V6-1 현장 완료 카드: 큰 버튼은 다음 할 일, 카드첩은 아래 작은 버튼 */
 .fm-done-cards { width: 100%; margin-top: 6px; min-height: 44px; justify-content: center; }
 .fm-done-cards[hidden] { display: none; }
+
+/* V6-2 임장 화면 접기: 큰 버튼 하나 + 한 줄 현황 + 접힌 줄(후보·방문 계획·다녀온 기록). 데스크톱은 순서 그대로 펼쳐 둠, 중복 칸 숨김은 폰만 */
+.pj-line { order: 2; display: none; }
+.pj-fold-cands { order: 4; } .pj-fold-plan { order: 7; } .pj-fold-sum { order: 8; }
+.pj-fold { margin: 14px 0; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); }
+.pj-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-height: 56px; padding: 12px 44px 12px 16px; cursor: pointer; list-style: none; position: relative; }
+.pj-fold > summary::-webkit-details-marker { display: none; }
+.pj-fold > summary::after { content: ""; position: absolute; right: 18px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 120ms ease; }
+.pj-fold[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.pj-fold > summary b { font-size: 16px; font-weight: 800; }
+.pj-fold > summary span { font-size: 14px; color: var(--muted); }
+.pj-fold > :not(summary) { margin-left: 16px; margin-right: 16px; }
+.pj-fold > :last-child { margin-bottom: 16px; }
+.pj-fold .pj-plan, .pj-fold .pj-sum { border: 0; padding: 0; margin-top: 0; background: none; }
+.pj-fold-btn { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .pj-fold > summary::after { transition: none; } }
+@media (max-width: 720px) {
+  .pj-line { display: block; margin: 2px 4px 12px; font-size: 15px; font-weight: 800; }
+  .pj-line[hidden] { display: none; }
+  .pj-nv, .pj-stats, .pj-steps, .pj-steps-note, .pj-cands-head h3 { display: none; }
+  .pj-editor > .pj-next { order: 3; margin: 0 0 12px; }
+  .pj-next { display: block; padding: 16px; margin: 0 0 12px; border-radius: 22px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .pj-next-t { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .pj-next-m { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+  .pj-next .btn { display: flex; width: 100%; justify-content: center; margin: 8px 0 0; }
+  .pj-next .btn.primary { min-height: 56px; background: #c6f432; border-color: transparent; color: #14231e; font-size: 17px; box-shadow: inset 0 0 0 1px rgba(20, 35, 30, .22); }
+  .pj-next .btn:not(.primary) { min-height: 44px; background: transparent; border-color: var(--border); color: var(--text); }
+  .pj-editor > .pj-fold-cands { order: 4; } .pj-editor > .pj-fold-plan { order: 5; } .pj-editor > .pj-fold-sum { order: 6; }
+  .pj-editor > .pj-line { order: 2; }
+  .pj-editor > .pj-head { display: contents; }
+  .pj-head .panel-head { order: 1; flex: none; margin: 0 4px 6px; }
+  .pj-head .pj-tools { flex: none; }
+  .pj-head .pj-tools { order: 10; margin: 14px 0 8px; }
+  .pj-editor > .pj-discover { order: 9; }
+  .pj-fold { margin: 0 0 8px; border-radius: 18px; }
+  .pj-fold > summary { min-height: 60px; }
+  /* 프로젝트가 있으면 첫 화면에서 큰 버튼이 탭 바에 가리지 않게 위쪽을 줄임(큰 제목·'내 프로젝트' 머리말). 프로젝트가 없을 땐 그대로 */
+  body:has(#projects:not(.pj-none)) .pj-hero { display: none; }
+  #projects:not(.pj-none) .pj-sidebar { padding: 10px 14px; }
+  #projects:not(.pj-none) .pj-sidebar h2 { display: none; }
+  #projects:not(.pj-none) .pj-sidebar .pj-list { margin: 0; }
+  #projects:not(.pj-none) .pj-create { margin-top: 4px; }
+}
