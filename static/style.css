@@ -6383,3 +6383,8 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body[data-page="my"] .page-hero h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   body[data-page="my"] .page-hero { padding-top: 4px; }
 }
+
+/* V3-14 테마 칩 누르는 칸 복구(폰): 아이폰 결 정리(V3-8) 뒤 칩 높이가 40px로 줄어 있어 44px 기준으로 되돌림. 모양·색은 그대로 */
+@media (max-width: 720px) {
+  body[data-page="themes"] .theme-pill { min-height: 44px; }
+}
