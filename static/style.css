@@ -6414,6 +6414,7 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd1, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd2, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd3 { background: rgba(255,255,255,.06); }
   body:is([data-page="themes"], [data-page="stations"]) :is(.theme .in > a, .st-items > li) { border-bottom-color: rgba(255,255,255,.12); }
   body:is([data-page="themes"], [data-page="stations"]) :is(.theme-pill, .st-filter) { background: var(--surface); }
+}
 /* V4-1 상세 '임장 코스에 넣기' 두 개로 보이는 구간 정리(폰): 본문 버튼이 하단 메뉴 뒤에 걸쳐 비칠 때만 투명. 자리·누르기·저장은 그대로 */
 @media (max-width: 720px) {
   .apt-cta-inline.peek { opacity: 0; pointer-events: none; }
