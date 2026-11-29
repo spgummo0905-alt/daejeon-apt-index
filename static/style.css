@@ -6374,3 +6374,12 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 }
 @keyframes v3-tabpop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .tabbar a.on { animation: none; } .hcc-pill, .hcc-go, .hcc-row, .hcc-two a, .tabbar a, .apt-cta .btn { transition: none; } }
+
+/* V3-13 홈·MY 첫 시야 마무리(폰): 맞춤 설정 안내 띠는 설명 줄과 아이콘을 접어 한 줄 띠로(글·버튼·닫기·저장은 그대로). MY는 머리줄에 '나의 집감'이 이미 있어 큰 제목을 화면에서 숨기고 화면 낭독·검색엔진용으로만 남김(홈의 hm-seo와 같은 방식) */
+@media (max-width: 720px) {
+  body[data-page="index"] .ob-banner:not([hidden]) { padding: 4px 4px 4px 14px; margin: 0 0 12px; gap: 6px; border: 0; border-radius: 20px; background: #fff; }
+  body[data-page="index"] .ob-bn-art, body[data-page="index"] .ob-bn-t small { display: none; }
+  body[data-page="index"] .ob-bn-t b { font-size: 16px; font-weight: 600; }
+  body[data-page="my"] .page-hero h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body[data-page="my"] .page-hero { padding-top: 4px; }
+}
