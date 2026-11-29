@@ -6439,3 +6439,15 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   .pb-check b { color: #0f6a4f; }
   .lm-dot.stn span { color: #1f64bd; }
 }
+
+/* V5-1 J안 색(폰): 주 행동 버튼(찾기 '보기'·상세 '임장 코스에 넣기'·맞춤 설정 '이어하기'·기본 버튼)만 라임 면 + 진한 글자(대비 12.7). 글자·링크의 초록은 그대로. 라임은 바탕과 경계가 약해(1.15) 안쪽에 얇은 진한 선을 둠. 밝은 설정에서만 큰 숫자 형광펜도 라임, 카드첩 살구 경고 상자는 호박색 */
+@media (max-width: 720px) {
+  .hcc-go, .apt-cta .btn:not(.done), .ob-bn-go, .btn.primary { background: #c6f432; color: #14231e; box-shadow: inset 0 0 0 1px rgba(20, 35, 30, .22); border-color: transparent; }
+  .hcc-go *, .apt-cta .btn:not(.done) *, .ob-bn-go *, .btn.primary * { color: #14231e; }
+  body[data-page="cards"] .album-empty .btn.primary { background: #c6f432; color: #14231e; border-color: transparent; }
+}
+@media (prefers-color-scheme: light) and (max-width: 720px) {
+  .hcc-num .n { background: linear-gradient(transparent 52%, #c6f432 52%); }
+  .empty-net { background: #fff4d6; }
+  .empty-net b { color: #6b4e00; }
+}
