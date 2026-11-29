@@ -213,6 +213,8 @@
   // 처음 이을 때 두 쪽을 합치는 기록 (나머지는 더 새 쪽)
   const uniq = (arr, by) => { const seen = new Set(); return arr.filter(x => { const k = by ? by(x) : x; if (k == null || seen.has(k)) return false; seen.add(k); return true; }); };
   const isObj = v => v && typeof v === "object" && !Array.isArray(v);
+  // 방문 메모(visit:)와 내 표시(pick:)는 두 기기가 따로 고쳐도 한쪽이 사라지지 않게 합치는 규칙이 있음
+  const joiner = k => JOIN[k] || (k.startsWith("visit:") ? [isObj, R.mergeVisit] : k.startsWith("pick:") ? [isObj, R.mergePicks] : null);
   const JOIN = {
     favs: [Array.isArray, (a, b) => uniq([...a, ...b])],
     recent: [Array.isArray, (a, b) => uniq([...a, ...b], x => x && x.s).slice(0, 30)],
@@ -272,7 +274,7 @@
   async function mergeConflicts() {
     const m = meta(), at = owns() && m && m.uid === S.user.id && await token();
     if (!at) return [];
-    const t = R.times(), dirty = localKeys().filter(k => k.startsWith("visit:") && m.sent[k] !== (t[k] || 1) && isObj(getLocal(k)));
+    const t = R.times(), dirty = localKeys().filter(k => (k.startsWith("visit:") || k.startsWith("pick:")) && m.sent[k] !== (t[k] || 1) && isObj(getLocal(k)));
     if (!dirty.length) return [];
     const merged = [];
     for (let i = 0; i < dirty.length; i += 40) {
@@ -283,7 +285,7 @@
         if (!part.includes(r.k) || !isObj(r.v) || m.sent[r.k] === r.t) return;   // 서버 것이 이 기기가 마지막으로 본 것이면 충돌이 아님
         const mine = getLocal(r.k);
         if (JSON.stringify(mine) === JSON.stringify(r.v)) { t[r.k] = r.t; m.sent[r.k] = r.t; return; }
-        const v = R.mergeVisit(mine, r.v);
+        const v = joiner(r.k)[1](mine, r.v);
         if (JSON.stringify(v) !== JSON.stringify(mine) && !putLocal(r.k, v)) throw new Error("기기 저장 공간이 부족해요");
         t[r.k] = Math.max(Date.now(), r.t + 1, (t[r.k] || 0) + 1); delete m.sent[r.k];   // 합친 것을 새 수정으로 보냄
         merged.push(r.k);
@@ -325,7 +327,7 @@
     keys.forEach(k => {
       const r = cloud[k], mine = getLocal(k), tk = t[k] || 1;
       if (!r) { t[k] = tk; return; }                          // 이 기기에만 있음: 보냄
-      const j = JOIN[k] || (k.startsWith("visit:") ? [isObj, R.mergeVisit] : null);
+      const j = joiner(k);
       if (mine !== undefined && j && j[0](mine) && j[0](r.v)) {
         const v = j[1](mine, r.v);
         if (JSON.stringify(v) === JSON.stringify(r.v)) { t[k] = r.t; m.sent[k] = r.t; }
@@ -342,11 +344,11 @@
     const projectCopies = new Map();
     Object.keys(guest).filter(k => !DJ.LOCAL_ONLY.includes(k) && k !== "oid")
       .sort((a, b) => Number(b.startsWith("project:")) - Number(a.startsWith("project:"))).forEach(k => {
-      const mine = getLocal(k), j = JOIN[k];
       let v = guest[k], target = k;
       if (k.startsWith("visitlog:") && isObj(v) && projectCopies.has(v.projectId)) v = { ...v, projectId: projectCopies.get(v.projectId) };
+      if (k.startsWith("pick:") && projectCopies.has(k.slice(5))) { const nid = projectCopies.get(k.slice(5)); target = "pick:" + nid; if (isObj(v)) v = { ...v, id: nid }; }   // 프로젝트가 사본으로 갈렸으면 내 표시도 새 번호를 따라감
+      const mine = getLocal(target), j = joiner(target);
       if (mine !== undefined && j && j[0](mine) && j[0](v)) v = j[1](v, mine);
-      else if (k.startsWith("visit:") && isObj(mine) && isObj(v)) v = R.mergeVisit(v, mine);
       else if (k === "course" && mine && v) v = Object.assign({}, mine, v, { list: uniq([...(v.list || []), ...(mine.list || [])]).slice(0, 8), auto: false });
       else if ((k.startsWith("project:") || k.startsWith("visitlog:")) && isObj(mine) && isObj(v)) {
         // 계정 백업을 비회원 상태로 수정한 뒤 로그인하면 같은 ID가 겹칠 수 있습니다.

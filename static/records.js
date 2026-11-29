@@ -39,8 +39,19 @@
       d: [a.d || "", b.d || ""].sort().pop(),
     });
   };
+  // V6-3 내 표시(pick:<프로젝트>) 합치기: 단지마다 더 늦게 바꾼 쪽이 이김(표시를 푼 것도 푼 시각과 함께 남겨 옛 표시가 되살아나지 않게). 순서와 무관하게 같은 결과, 두 번 합쳐도 같음
+  const mergePicks = (a, b) => {
+    const ok = v => v && typeof v === "object" && !Array.isArray(v) && v.marks && typeof v.marks === "object" && !Array.isArray(v.marks);
+    const ma = ok(a) ? a.marks : {}, mb = ok(b) ? b.marks : {}, marks = {};
+    const tm = x => (x && Number.isFinite(x.t) ? x.t : -1);
+    for (const k of [...new Set([...Object.keys(ma), ...Object.keys(mb)])].sort()) {
+      const x = ma[k], y = mb[k];
+      marks[k] = !x ? y : !y ? x : tm(x) !== tm(y) ? (tm(x) > tm(y) ? x : y) : (String(x.s || "") >= String(y.s || "") ? x : y);
+    }
+    return { version: 1, id: (ok(a) && a.id) || (ok(b) && b.id) || "", marks };
+  };
   const R = window.DJRecords = {
-    mergeVisit,
+    mergeVisit, mergePicks,
     get user() { return user; },
     current,
     activate(id) { user = id || null; },

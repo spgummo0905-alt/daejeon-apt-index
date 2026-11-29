@@ -31,6 +31,31 @@
     if (current.slugs.includes(c.s)) { DJ.toast("이미 담은 후보예요", "이 프로젝트의 후보 목록에서 확인해 주세요."); return; }
     return mutate({ slugs: [...current.slugs, c.s] });
   }
+  // V6-3 내 표시: 마음에 들어요 · 더 볼래요 · 접어 둘게요. 같은 버튼을 다시 누르면 풀림. 저장이 확인된 뒤에만 채워지고 '저장됨'이 붙음(실패하면 원래대로 + 안내). 앱은 판단하지 않고 누른 것만 기록
+  function pickRow(slug, name) {
+    const row = el("div", "pj-pick"), lab = el("span", "pj-pick-t", "내 표시"), btns = el("div", "pj-pick-b"), note = el("p", "pj-pick-n"); note.setAttribute("role", "status");
+    const paint = (saved) => {
+      const cur = DJProjectPicks.get(current.id, slug), at = DJProjectPicks.when(current.id, slug);
+      btns.querySelectorAll("button").forEach(b => { const on = b.dataset.state === cur; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+      note.textContent = cur === "fold" ? "접어 뒀어요 · 기록과 사진은 그대로 있어요. 다시 누르면 돌아와요."
+        : cur && saved ? `저장됨 · ${new Date(at).getMonth() + 1}.${new Date(at).getDate()}` : "";
+    };
+    DJProjectPicks.STATES.forEach(st => {
+      const b = el("button", "pj-pick-btn", DJProjectPicks.LABEL[st]); b.type = "button"; b.dataset.state = st;
+      b.setAttribute("aria-label", `${name} ${DJProjectPicks.LABEL[st]}`);
+      b.addEventListener("click", () => {
+        const next = DJProjectPicks.get(current.id, slug) === st ? "" : st;
+        if (!DJProjectPicks.set(current.id, slug, next)) { paint(false); note.textContent = "저장하지 못했어요. 다시 눌러 주세요."; return; }   // 저장 확인 전에는 채우지 않음
+        paint(true);
+        wrap_(row).classList.toggle("pj-is-fold", next === "fold");
+        const hint = find("[data-pj-pick-hint]"); if (hint) hint.hidden = true;
+        dash();
+      });
+      btns.append(b);
+    });
+    row.append(lab, btns, note); paint(false); return row;
+  }
+  const wrap_ = row => row.closest(".pj-candidate") || row;
   // 담아 둔 곳(관심 단지 + 임장 코스) 중 이 프로젝트에 없는 것
   function savedPlaces() {
     if (!current || !D || DJ.locked()) return [];
@@ -108,6 +133,10 @@
       } else emp.append(el("p", "muted", "아직 담은 후보가 없어요. 눈여겨본 아파트 두 곳부터 시작해 보세요."), go);
       cards.append(emp);
     }
+    {   // 첫 안내: 다녀온 곳이 있고 표시를 한 번도 안 남겼을 때만 한 줄. 첫 표시가 저장되면 사라지고 다시 안 나옴(시간으로 사라지지 않음)
+      const ws = wentSet(), hint = find("[data-pj-pick-hint]");
+      if (hint) hint.hidden = !(ws.size && !DJProjectPicks.any() && !current.archived);
+    }
     current.slugs.forEach((s, idx) => {
       const c = D.bySlug[s], wrap = el("div", "pj-candidate");
       if (c) {
@@ -125,6 +154,8 @@
         const stampD = DJ.visit(s).d, went1 = logs.length || stampD;   // 도장만 찍은 단지도 다녀온 것으로 셈(V6-1)
         const state = el("span", "pj-cand-state" + (went1 ? " done" : ""), logs.length ? `다녀옴 · ${logs[0].date}` : stampD ? `다녀옴 · ${stampD}` : "아직 안 가봄");
         wrap.append(select, main, state);
+        if (went1) wrap.append(pickRow(s, c.n));   // 다녀온 곳에만 '내 표시' 세 버튼(V6-3). 안 가 본 곳 카드는 그대로
+        if (DJProjectPicks.get(current.id, s) === "fold") wrap.classList.add("pj-is-fold");
         const note = DJ.visit(s);
         const field = el("button", "btn ghost sm", "현장 체크"); field.type = "button";
         field.setAttribute("aria-label", c.n + " 현장 체크와 지난 기록");
@@ -357,7 +388,8 @@
     const line = find("[data-pj-line]"); line.hidden = current.archived || !n;
     line.textContent = DJProjectFlow.statusLine(n, went, current.planned, niceDate);
     const put = (k, t) => { const e = find(`[data-pj-fold-s="${k}"]`); if (e) e.textContent = t; };
-    put("cands", n ? `${n}곳 · 다녀온 ${went}곳` : "아직 담은 후보가 없어요");
+    const pk = DJProjectPicks.summary(DJProjectPicks.grouped(current.id, current.slugs.filter(s => D.bySlug[s])));
+    put("cands", n ? `${n}곳 · 다녀온 ${went}곳${pk ? " · " + pk : ""}` : "아직 담은 후보가 없어요");
     put("plan", current.planned ? `${niceDate(current.planned)} 예정` : "예정일 없음");
     put("rec", went ? `${went}곳 · 방문 기록 ${logs.length}건` : "아직 다녀온 곳이 없어요");
   }
@@ -432,7 +464,7 @@
     render();
   }).catch(() => { status.textContent = "단지 자료를 불러오지 못했어요. 새로고침해 주세요. 프로젝트 기록은 그대로 보관됩니다."; });
   addEventListener("storage", e => {
-    if (!e.key?.startsWith(DJ.records.key("project:")) && !e.key?.startsWith(DJ.records.key("visitlog:"))) return;
+    if (!e.key?.startsWith(DJ.records.key("project:")) && !e.key?.startsWith(DJ.records.key("visitlog:")) && !e.key?.startsWith(DJ.records.key("pick:"))) return;
     updatedElsewhere();
   });
 })();
