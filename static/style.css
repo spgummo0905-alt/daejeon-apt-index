@@ -6221,3 +6221,14 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body[data-page="apt"] .mc-ev { display: none; }   /* 실거래 근거 블록은 위 가격과 아래 '최근 거래'에 같은 값이 있음 */
   body[data-page="apt"] .mc-stats > div.ref, body[data-page="apt"] .mc-stats > div.mc-grp:not(:first-child) { display: none; }   /* 참고 지표(거래량·신축도·입지 대비 가격)는 아래 '종합 지수는 어떻게 계산됐을까요?'에 그대로 있음 */
 }
+
+/* V3-4 상세 카드 아래(폰): 같은 가격이 두 번 나오던 가격판 윗부분을 걷고, 파스텔 타일은 한 가지 중립 면으로, 아이콘 줄 글자는 14px로. 마크업·저장·버튼 동작은 그대로이고 보이는 모양만 바꿈. 면적 기준 설명은 카드 안 문구(mc-pnote)가 맡음 */
+@media (max-width: 719px) {
+  body[data-page="apt"] .pb-prices, body[data-page="apt"] .pb-note { display: none; }
+  body[data-page="apt"] .apt-tile-loc, body[data-page="apt"] .apt-tile-cmp { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); min-height: 56px; align-content: center; justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; gap: 10px; font-weight: 600; }
+  body[data-page="apt"] .apt-tile .ic { color: var(--accent); }
+  body[data-page="apt"] .apt-tile[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+  body[data-page="apt"] .apt-actions .action-btn { font-size: 14px; font-weight: 600; }
+  body[data-page="apt"] .pb-board { box-shadow: none; border-radius: 20px; padding-top: 6px; }
+  body[data-page="apt"] .apt-actions [data-compare-here], body[data-page="apt"] .apt-actions [data-loc-here] { display: none; }   /* 비교는 위 '다른 집과 비교', 입지는 위 '입지 보기'와 같은 길. 관심·일조·현장 체크·공유는 남김 */
+}
