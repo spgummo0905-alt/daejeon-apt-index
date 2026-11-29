@@ -6323,3 +6323,14 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .seg-btn:not(.active), body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .sv-seg .seg-btn:not([aria-pressed="true"]) { background: #fff; border: 0; box-shadow: none; }
   body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd1, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd2, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd3 { border: 0; box-shadow: none; background: rgba(120,116,100,.10); }
 }
+
+/* V3-8 아이폰 결 마무리(폰): 카드첩도 같은 회색빛 바탕과 테두리 없는 흰 면. 테마·역세권 목록 줄은 상자 대신 가는 구분선. 카드 그림 자체·등급색·기능은 그대로 */
+@media (max-width: 720px) {
+  body[data-page="cards"] { background: #F1EFE8; }
+  body[data-page="cards"] .panel, body[data-page="cards"] .album-empty, body[data-page="cards"] .empty-next { border: 0; box-shadow: none; background: #fff; border-radius: 22px; }
+  body[data-page="cards"] .btn:not(.primary) { border: 0; background: rgba(120,116,100,.12); box-shadow: none; }
+  body[data-page="cards"] .btn.primary { box-shadow: none; border: 0; }
+  body:is([data-page="themes"], [data-page="stations"]) :is(.theme .in > a, .st-items > li) { border: 0; border-radius: 0; background: none; box-shadow: none; border-bottom: .5px solid rgba(60,60,50,.22); }
+  body:is([data-page="themes"], [data-page="stations"]) :is(.theme .in > a:last-child, .st-items > li:last-child) { border-bottom: 0; }
+  body:is([data-page="themes"], [data-page="stations"]) :is(.theme-pill, .st-filter) { border: 0; box-shadow: none; background: #fff; }
+}
