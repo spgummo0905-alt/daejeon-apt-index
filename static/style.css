@@ -6353,3 +6353,11 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body[data-page="my"] .page-hero .hero-note summary { min-height: 44px; padding: 0; font-size: 14px; color: var(--muted); }
   body:is([data-page="finder"],[data-page="compare"],[data-page="projects"],[data-page="my"],[data-page="stations"]) .page-hero.lean h1, body[data-page="my"] .page-hero h1 { margin-bottom: 10px; }
 }
+
+/* V3-11 반복 문장 합치기(폰): 비교는 '0 / 2곳 이상'과 '2곳 더 담으면 비교할 수 있어요'가 같은 뜻이라 앞 줄을 화면에서 숨기고 한 문장만. 안내가 없을 때 빈 줄 자리도 접음. 순위·테마의 소제목 아래 설명 한 줄(기간·건수 근거)은 남기고 같은 말이 되풀이되는 제목 옆 부가 설명만 정리 */
+@media (max-width: 720px) {
+  body[data-page="compare"] .vs-prog { display: none; }
+  body[data-page="compare"] .vs-need { min-height: 0; margin: 10px 0 12px; font-size: 16px; font-weight: 600; }
+  body[data-page="compare"] .vs-need:empty { display: none; }
+  body[data-page="compare"] .vs-start > .muted.center { display: none; }
+}
