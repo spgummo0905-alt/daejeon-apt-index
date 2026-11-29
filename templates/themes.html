@@ -21,7 +21,7 @@
   </div>
   {% endif %}
 </section>
-<nav class="theme-nav" aria-label="테마">
+<nav class="theme-nav" data-spy aria-label="테마">
   {% for th in themes %}<a class="theme-pill" href="#t-{{ th.key }}"><strong>{{ th.title }}</strong><span>{{ th.count }}</span></a>{% endfor %}
 </nav>
 {% for th in themes %}

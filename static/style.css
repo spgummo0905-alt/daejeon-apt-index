@@ -6399,3 +6399,11 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 @media (max-width: 720px) {
   .apt-cta-inline.peek { opacity: 0; pointer-events: none; }
 }
+
+/* V4-2 확인된 불편 4가지 정리(폰): ① 두 칸짜리 고르기 버튼(정렬·걸어서/차로·기간·보기)에서 고른 쪽이 크림 바탕 위 흰 면 하나라 안 보임 → 진한 초록 바탕+흰 글자 ② 테마 칩에 '지금 읽는 구역' 표시(기존 scrollSpy 재사용, 산출 방법 목차는 기존 .jump a.on 그대로) ③ 아이폰이 입력칸을 누르면 화면을 저절로 키우는 16px 미만 입력칸 3종을 16px로 */
+@media (max-width: 720px) {
+  .seg-btn.active { background: var(--navy); color: var(--on-navy); box-shadow: none; }
+  body[data-page="themes"] .theme-pill.on { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+  body[data-page="themes"] .theme-pill.on span { color: inherit; opacity: .85; }
+  .cs-add input, .pf-add input, .pay-form input, .pay-form select { font-size: 16px; }
+}

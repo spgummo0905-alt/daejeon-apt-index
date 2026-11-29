@@ -15,7 +15,8 @@ def test_net_notice_is_text_only_and_never_claims_success():
     assert "인터넷이 불안정한가요?" in m and "기록이 저장되지 않았다면 성공 도장을 숨겨요." in m
     assert "저장됐" not in m and "성공했" not in m
 def test_both_hide_together_when_cards_exist():
-    assert 'const net = sec.querySelector("[data-album-empty-net]"); if (net) net.hidden = got.length > 0;' in JS
+    # V4-2: 분홍 안내는 카드가 있으면 숨고, 카드가 없어도 실제로 연결이 끊겼을 때만 보임(같은 뜻을 새 구조로 단언)
+    assert 'net.dataset.n = String(got.length);' in JS and 'net.hidden = +net.dataset.n > 0 || navigator.onLine !== false;' in JS
     assert 'sec.querySelector("[data-album-empty]").hidden = got.length > 0;' in JS
 def test_css_no_external_files_no_motion_and_button_56():
     b = CSS[CSS.index("/* C6 빈 카드첩"):]
