@@ -1662,6 +1662,8 @@
     if (inline && "IntersectionObserver" in window) {
       const tabH = Math.ceil((document.querySelector(".tabbar") || { getBoundingClientRect: () => ({ height: 64 }) }).getBoundingClientRect().height) || 64;
       new IntersectionObserver(es => es.forEach(e => bar.classList.toggle("off", e.intersectionRatio >= 0.95)), { rootMargin: `0px 0px -${tabH}px 0px`, threshold: [0, 0.95, 1] }).observe(inline);
+      // 본문 버튼이 하단 메뉴 위에 95%까지 올라오기 전(메뉴 뒤에 걸쳐 고정 버튼과 둘로 보임)에는 본문 쪽만 투명(자리 그대로). 고정 버튼과 같은 기준(rootMargin·threshold)이라 둘이 함께 바뀜
+      new IntersectionObserver(es => es.forEach(e => inline.classList.toggle("peek", e.intersectionRatio < 0.95)), { rootMargin: `0px 0px -${tabH}px 0px`, threshold: [0, 0.95, 1] }).observe(inline);
     }
   }
 
