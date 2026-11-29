@@ -6451,3 +6451,7 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   .empty-net { background: #fff4d6; }
   .empty-net b { color: #6b4e00; }
 }
+
+/* V6-1 현장 완료 카드: 큰 버튼은 다음 할 일, 카드첩은 아래 작은 버튼 */
+.fm-done-cards { width: 100%; margin-top: 6px; min-height: 44px; justify-content: center; }
+.fm-done-cards[hidden] { display: none; }

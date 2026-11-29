@@ -27,5 +27,23 @@
     if (kind === "course") { q.set("c", slugs.join(",")); q.set("m", "walk"); q.set("from", "project"); }
     return path + "?" + q + hash;
   }
-  window.DJProjectFlow = { search, selection, url, kinds };
+  // V6-1 말 맞추기(저장 형식 불변): 화면마다 달랐던 '다녀옴' 세는 기준을 하나로. 날짜별 방문 기록(logs)이 있거나 현장 모드 도장(stamped)이 있으면 다녀온 것.
+  function visited(slugs, logs, stamped) {
+    const went = new Set((logs || []).map(v => v && v.slug).filter(Boolean));
+    return new Set((slugs || []).filter(s => went.has(s) || (typeof stamped === "function" ? !!stamped(s) : false)));
+  }
+  // 담아 둔 곳 가져오기 후보: 관심 단지 + 임장 코스에 넣은 곳 중 이 프로젝트에 아직 없고 자료에 있는 것만(관심 순서 먼저, 그다음 코스 순서, 중복 없음). 새 값은 만들지 않음
+  function saved(favs, course, current, bySlug) {
+    const have = new Set(current || []), out = [];
+    for (const s of [...(favs || []), ...(course || [])]) {
+      if (typeof s === "string" && !have.has(s) && Object.hasOwn(bySlug || {}, s) && !out.includes(s)) out.push(s);
+    }
+    return out;
+  }
+  // 다녀온 뒤 다음으로 갈 곳: 이 단지 뒤의 안 간 곳 → 없으면 처음부터 안 간 곳. 없으면 null
+  function nextUnvisited(order, slug, done) {
+    const list = (order || []).filter(s => typeof s === "string"), k = list.indexOf(slug), isDone = s => s === slug || (done && done.has ? done.has(s) : false);
+    return list.slice(k + 1).find(s => !isDone(s)) || list.find(s => !isDone(s)) || null;
+  }
+  window.DJProjectFlow = { search, selection, url, kinds, visited, saved, nextUnvisited };
 })();

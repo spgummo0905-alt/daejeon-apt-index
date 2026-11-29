@@ -31,6 +31,17 @@
     if (current.slugs.includes(c.s)) { DJ.toast("이미 담은 후보예요", "이 프로젝트의 후보 목록에서 확인해 주세요."); return; }
     return mutate({ slugs: [...current.slugs, c.s] });
   }
+  // 담아 둔 곳(관심 단지 + 임장 코스) 중 이 프로젝트에 없는 것
+  function savedPlaces() {
+    if (!current || !D || DJ.locked()) return [];
+    const st = DJ.load("course", {}), course = Array.isArray(st.list) && !st.auto ? st.list : [];
+    return DJProjectFlow.saved(DJ.favs(), course, current.slugs, D.bySlug);
+  }
+  function importSaved() {
+    const room = P.MAX - current.slugs.length, list = savedPlaces().slice(0, Math.max(0, room));
+    if (!list.length) return;
+    if (mutate({ slugs: [...current.slugs, ...list] })) DJ.toast(`${list.length}곳을 후보로 가져왔어요`, "관심 단지와 임장 코스는 그대로 남아 있어요.");   // 저장이 확인된 뒤에만 알림
+  }
   function metadataDirty() { return current && (edit.elements.name.value !== current.name || edit.elements.goal.value !== current.goal); }
   function dirty() { return metadataDirty() || journal?.dirty() || workspace.dirty(); }
   DJ.hasProjectDraft = () => !!(form.elements.name.value.trim() || form.elements.goal.value.trim() || dirty());
@@ -88,7 +99,14 @@
     const cards = find("[data-pj-candidates]"); cards.replaceChildren();
     if (!current.slugs.length) {
       const emp = el("div", "pj-empty empty-next"), go = el("a", "btn primary", "아파트 찾으러 가기"); go.href = (window.DJ_ROOT || "") + "finder.html";
-      emp.append(el("p", "muted", "아직 담은 후보가 없어요. 눈여겨본 아파트 두 곳부터 시작해 보세요."), go); cards.append(emp);
+      const have = current.archived ? [] : savedPlaces();
+      if (have.length) {   // 담아 둔 곳이 있으면 그것부터 가져오게 함(단지 화면의 '임장 코스에 넣기'는 코스에만 담기므로 여기서 이어 줌)
+        const imp = el("button", "btn primary", `담아 둔 ${have.length}곳 가져오기`); imp.type = "button"; imp.dataset.pjImport = "";
+        imp.addEventListener("click", importSaved);
+        go.className = "btn ghost";
+        emp.append(el("p", "muted", `관심 단지와 임장 코스에 담아 둔 ${have.length}곳이 있어요. 한 번에 후보로 가져올 수 있어요.`), imp, go);
+      } else emp.append(el("p", "muted", "아직 담은 후보가 없어요. 눈여겨본 아파트 두 곳부터 시작해 보세요."), go);
+      cards.append(emp);
     }
     current.slugs.forEach((s, idx) => {
       const c = D.bySlug[s], wrap = el("div", "pj-candidate");
@@ -104,7 +122,8 @@
         main.append(el("span", "pj-no", String(idx + 1)), el("span", "grade g-" + c.g, c.g), info);
         main.querySelector(".pj-no").setAttribute("aria-label", `방문 순서 ${idx + 1}번`);
         main.addEventListener("click", () => workspace.open("detail", s));
-        const state = el("span", "pj-cand-state" + (logs.length ? " done" : ""), logs.length ? `다녀옴 · ${logs[0].date}` : "아직 안 가봄");
+        const stampD = DJ.visit(s).d, went1 = logs.length || stampD;   // 도장만 찍은 단지도 다녀온 것으로 셈(V6-1)
+        const state = el("span", "pj-cand-state" + (went1 ? " done" : ""), logs.length ? `다녀옴 · ${logs[0].date}` : stampD ? `다녀옴 · ${stampD}` : "아직 안 가봄");
         wrap.append(select, main, state);
         const note = DJ.visit(s);
         const field = el("button", "btn ghost sm", "현장 체크"); field.type = "button";
@@ -222,8 +241,10 @@
     d.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     find("#pj-search").focus({ preventScroll: true });
   }
+  // 다녀온 단지: 날짜별 방문 기록 또는 현장 모드 도장(화면마다 세는 기준이 달랐던 것을 하나로, 저장은 그대로)
+  function wentSet() { return DJProjectFlow.visited(current.slugs.filter(s => D.bySlug[s]), DJVisitLog.list({ region: REGION, projectId: current.id }), s => DJ.visit(s).d); }
   function pickAndOpen(kind) {
-    const logs = DJVisitLog.list({ region: REGION, projectId: current.id }), went = new Set(logs.map(v => v.slug));
+    const went = wentSet();
     let list = current.slugs.filter(s => D.bySlug[s]).sort((a, b) => went.has(b) - went.has(a));
     if (kind === "course") list = list.filter(s => Number.isFinite(D.bySlug[s].la) && Number.isFinite(D.bySlug[s].ln));
     picked.clear(); list.slice(0, kind === "course" ? 8 : 4).forEach(s => picked.add(s));
@@ -258,7 +279,7 @@
     box.hidden = current.archived || !n;
     if (box.hidden) return;
     const usable = current.slugs.filter(s => D.bySlug[s]);
-    const visited = s => DJVisitLog.list({ region: REGION, slug: s, projectId: current.id }).length > 0;
+    const doneSet = wentSet(), visited = s => doneSet.has(s);
     const next = usable.find(s => !visited(s));
     const head = el("div", "pj-nv-head");
     if (next) {
@@ -298,7 +319,7 @@
     handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", cancel);
   }
   function dash() {
-    const n = current.slugs.length, logs = DJVisitLog.list({ region: REGION, projectId: current.id }), went = new Set(logs.map(v => v.slug)).size;
+    const n = current.slugs.length, logs = DJVisitLog.list({ region: REGION, projectId: current.id }), went = wentSet().size;
     find("[data-pj-count]").textContent = n ? `${n}곳` : "";
     find("[data-pj-report]").disabled = !n;
     nextVisit(n, logs, went);
@@ -310,7 +331,7 @@
     const steps = [
       { t: "후보 담기", s: n >= 2 ? "done" : "now", d: n ? `${n}곳 담았어요` : "2곳 이상 담아 보세요" },
       { t: "비교하고 순서 정하기", s: n < 2 ? "todo" : "free", d: n < 2 ? "후보가 2곳 되면 열려요" : "원할 때 · 단지 비교 · 임장 코스" },
-      { t: "다녀와서 기록하기", s: !logs.length ? "todo" : went >= 2 ? "done" : "now", d: logs.length ? `다녀온 단지 ${went}곳` : "방문 기록 0건" }];
+      { t: "다녀와서 기록하기", s: !went ? "todo" : went >= 2 ? "done" : "now", d: went ? `다녀온 단지 ${went}곳` : "방문 기록 0건" }];
     find("[data-pj-steps]").replaceChildren(...steps.map((x, i) => {
       const li = el("li", "pj-step " + x.s); if (x.s === "now") li.setAttribute("aria-current", "step");
       li.append(el("span", "pj-step-n", x.s === "done" ? "✓" : String(i + 1)), el("b", "", x.t), el("span", "muted", x.d)); return li;
@@ -320,9 +341,13 @@
     if (current.archived) return;
     const btns = [], go = (label, fn, primary) => { const b = el("button", "btn sm" + (primary ? " primary" : ""), label); b.type = "button"; b.addEventListener("click", fn); btns.push(b); };
     let msg;
-    if (!n) { msg = "먼저 눈여겨본 아파트를 담아 보세요."; go("후보 찾으러 가기", openDiscover, true); }
+    if (!n) {
+      const have = savedPlaces().length;   // 단지 화면에서 담아 둔 곳이 있으면 그것부터 가져오게(V6-1)
+      if (have) { msg = `관심 단지·임장 코스에 담아 둔 ${have}곳이 있어요. 후보로 가져올 수 있어요.`; go(`담아 둔 ${have}곳 가져오기`, importSaved, true); go("후보 찾으러 가기", openDiscover); }
+      else { msg = "먼저 눈여겨본 아파트를 담아 보세요."; go("후보 찾으러 가기", openDiscover, true); }
+    }
     else if (n === 1) { msg = "한 곳만 더 담으면 비교할 수 있어요."; go("후보 더 찾기", openDiscover, true); }
-    else if (!logs.length) { msg = "후보가 모였어요. 비교하고 가 볼 순서를 정해 보세요."; go("후보 비교하기", () => pickAndOpen("compare"), true); go("임장 코스 만들기", () => pickAndOpen("course")); }
+    else if (!went) { msg = "후보가 모였어요. 비교하고 가 볼 순서를 정해 보세요."; go("후보 비교하기", () => pickAndOpen("compare"), true); go("임장 코스 만들기", () => pickAndOpen("course")); }
     else if (went < 2) { msg = "다녀온 곳의 느낌을 남겼어요. 다음 후보도 가 보세요."; go("방문 기록 남기기", () => workspace.open("history"), true); go("후보 비교하기", () => pickAndOpen("compare")); }
     else { msg = "두 곳 이상 다녀왔어요. 기록을 보며 다시 비교해 보세요."; go("다시 비교하기", () => pickAndOpen("compare"), true); go("방문 기록 보기", () => workspace.open("history")); }
     box.append(el("p", "pj-next-t", "지금 할 일"), el("p", "pj-next-m", msg), ...btns);
@@ -333,7 +358,7 @@
     find("[data-pj-order-note]").hidden = current.slugs.length < 2 || current.archived;
     bar.hidden = current.archived || !usable.length;
     if (bar.hidden) return;
-    const next = usable.find(s => !DJVisitLog.list({ region: REGION, slug: s, projectId: current.id }).length) || usable[0];
+    const doneSet = wentSet(), next = usable.find(s => !doneSet.has(s)) || usable[0];
     bar.dataset.slug = next;
     find("[data-pj-start-t]").textContent = `${usable.indexOf(next) + 1}번 ${D.bySlug[next].n} 현장 체크 시작`;
   }
