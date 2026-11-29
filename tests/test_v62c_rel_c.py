@@ -8,9 +8,10 @@ def test_merge_check_only_for_dirty_visit_records_and_uses_existing_merge_rule()
     s = R("static/sync.js")
     i, j = s.index("async function mergeConflicts()"), s.index("async function pull()")
     seg = s[i:j]
-    assert 'k.startsWith("visit:")' in seg and "m.sent[k] !== (t[k] || 1)" in seg      # 아직 못 보낸 방문 기록만
+    assert '(k.startsWith("visit:") || k.startsWith("pick:"))' in seg and "m.sent[k] !== (t[k] || 1)" in seg      # 아직 못 보낸 방문 기록과 내 표시(V6-3)만
     assert "m.sent[r.k] === r.t" in seg                                                  # 서버가 그대로면 충돌 아님
-    assert "R.mergeVisit(mine, r.v)" in seg                                              # 처음 이을 때와 같은 합치기 규칙
+    assert "joiner(r.k)[1](mine, r.v)" in seg                                            # 처음 이을 때와 같은 합치기 규칙(방문 기록=mergeVisit, 내 표시=mergePicks)
+    assert 'k.startsWith("visit:") ? [isObj, R.mergeVisit]' in s                         # 방문 기록 합치기는 그대로
     assert "user_kv?select=k,v,t&k=in." in seg
     assert "DJ.save" not in seg and "sync_put" not in seg and "rpc" not in seg          # 저장 형식·서버 함수는 그대로
 

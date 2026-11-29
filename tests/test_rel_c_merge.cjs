@@ -204,3 +204,62 @@ test('v6.2 REL-C: a network failure during the merge check keeps the record and 
   assert.ok(!srvRow(server, 'visit:net'));
   assert.equal(JSON.parse(s1.getItem('djdex@A:visit:net')).m, '연결 끊김');
 });
+
+// ---- V6-3 내 표시(pick:) : 두 기기·로그인 때 사본 ----
+test('V6-3: two phones marking different homes on the same project keep both marks (server and both devices)', async () => {
+  const server = {}, s1 = storage(authA()), s2 = storage(authA());
+  const d1 = browser(s1, server, { login: 'A' }), d2 = browser(s2, server, { login: 'A' });
+  await d1.start(); await d2.start();
+  const now = Date.now();
+  edit(d1, 'pick:p1', { version: 1, id: 'p1', marks: { a: { s: 'like', t: now + 1000 } } }, now + 1000);
+  edit(d2, 'pick:p1', { version: 1, id: 'p1', marks: { b: { s: 'more', t: now + 2000 } } }, now + 2000);
+  await d1.ctx.DJ.syncRetry(); await d2.ctx.DJ.syncRetry();
+  const marks = srvRow(server, 'pick:p1').v.marks;
+  assert.deepEqual(Object.keys(plain(marks)).sort(), ['a', 'b']);
+  assert.deepEqual(Object.keys(plain(d2.R.get('pick:p1').marks)).sort(), ['a', 'b']);
+  d1.ctx.document.visibilityState = 'visible'; d1.ctx.DJ.sync.at = 0; d1.listeners.visibilitychange();
+  await wait(300);
+  assert.deepEqual(Object.keys(plain(d1.R.get('pick:p1').marks)).sort(), ['a', 'b']);
+});
+test('V6-3: an unmark on one phone is not brought back by the other phone older mark', async () => {
+  const server = {}, s1 = storage(authA()), s2 = storage(authA());
+  const d1 = browser(s1, server, { login: 'A' }), d2 = browser(s2, server, { login: 'A' });
+  await d1.start(); await d2.start();
+  const now = Date.now();
+  edit(d1, 'pick:p1', { version: 1, id: 'p1', marks: { a: { s: 'like', t: now + 1000 } } }, now + 1000);
+  edit(d2, 'pick:p1', { version: 1, id: 'p1', marks: { a: { s: '', t: now + 3000 } } }, now + 3000);
+  await d1.ctx.DJ.syncRetry(); await d2.ctx.DJ.syncRetry();
+  assert.equal(plain(srvRow(server, 'pick:p1').v.marks.a).s, '');
+  assert.equal(plain(d2.R.get('pick:p1').marks.a).s, '');
+});
+test('V6-3: a normal single-device edit of a mark goes up as is (no merge request, nothing else touched)', async () => {
+  const server = {}, s1 = storage(authA()); const d1 = browser(s1, server, { login: 'A' }); await d1.start();
+  const now = Date.now();
+  edit(d1, 'pick:p1', { version: 1, id: 'p1', marks: { a: { s: 'like', t: now + 10 } } }, now + 10);
+  await d1.ctx.DJ.syncRetry();
+  edit(d1, 'pick:p1', { version: 1, id: 'p1', marks: { a: { s: 'fold', t: now + 5000 } } }, now + 5000);
+  await d1.ctx.DJ.syncRetry();
+  assert.equal(plain(srvRow(server, 'pick:p1').v.marks.a).s, 'fold');
+});
+test('V6-3: login brings guest marks to the account and follows a project that was copied to a new id', async () => {
+  const guestProject = { version: 1, id: 'proj', name: '비회원', goal: '', region: '대전', slugs: ['a'], archived: false, created: 1, updated: 1, planned: '' };
+  const cloudProject = { ...guestProject, name: '계정에 있던 다른 내용', goal: 'x' };       // 같은 번호인데 내용이 달라 사본으로 갈림
+  const s = storage({ 'djdex:project:proj': guestProject, 'djdex:pick:proj': { version: 1, id: 'proj', marks: { a: { s: 'like', t: 777 } } }, 'djdex-pkce': { v: 'test' } });
+  const server = { A: [{ k: 'project:proj', v: cloudProject, t: 1, updated_at: '2026-01-01' }] };
+  const b = browser(s, server, { login: 'A' }); await b.start();
+  const keys = b.R.keys();
+  const copy = keys.find(k => k.startsWith('project:proj-copy-'));
+  assert.ok(copy, '프로젝트 사본이 생김');
+  const newId = copy.slice(8);
+  const pk = b.R.get('pick:' + newId, null);
+  assert.ok(pk, '내 표시가 새 번호를 따라감');
+  assert.equal(plain(pk).id, newId); assert.equal(plain(pk).marks.a.s, 'like');
+  assert.equal(s.getItem('djdex:pick:proj'), null);                          // 보냄이 끝난 뒤 비회원 원본 정리
+  assert.ok(server.A.some(r => r.k === 'pick:' + newId));
+});
+test('V6-3: guest marks on a project without a copy merge into the account marks (nothing lost)', async () => {
+  const s = storage({ 'djdex:pick:proj': { version: 1, id: 'proj', marks: { a: { s: 'like', t: 100 } } }, 'djdex-pkce': { v: 'test' } });
+  const server = { A: [{ k: 'pick:proj', v: { version: 1, id: 'proj', marks: { b: { s: 'fold', t: 200 } } }, t: 1, updated_at: '2026-01-01' }] };
+  const b = browser(s, server, { login: 'A' }); await b.start();
+  assert.deepEqual(Object.keys(plain(b.R.get('pick:proj').marks)).sort(), ['a', 'b']);
+});
