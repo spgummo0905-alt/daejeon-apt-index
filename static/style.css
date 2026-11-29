@@ -6388,3 +6388,9 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 @media (max-width: 720px) {
   body[data-page="themes"] .theme-pill { min-height: 44px; }
 }
+
+/* V3-15 작은 누르는 칸 넓히기(폰): 모양은 그대로, 눈에 안 보이는 누르는 영역만 44px로. MY 개인정보 링크만(측정 16px). 카드첩 뒤집기·출처 링크·거래 내역 링크는 기존 규칙으로 이미 44px 안팎 */
+@media (max-width: 720px) {
+  .acct-fine a { position: relative; }
+  .acct-fine a::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
+}
