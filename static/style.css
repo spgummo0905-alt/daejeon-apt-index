@@ -6361,3 +6361,16 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body[data-page="compare"] .vs-need:empty { display: none; }
   body[data-page="compare"] .vs-start > .muted.center { display: none; }
 }
+
+/* V3-12 통통 튀는 세 가지(폰): ① 홈 큰 숫자 아래 민트 형광펜 ② 눌림과 선택에 탄성(살짝 튕겨 돌아옴) ③ 선택된 탭 아이콘을 민트로 채움. 새 색은 이미 쓰는 민트뿐. 파스텔 색 타일·기울인 표식은 쓰지 않음. 줄이는 모션 설정이면 움직임 끔 */
+@media (max-width: 720px) {
+  :root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+  .hcc-num .n { background: linear-gradient(transparent 62%, rgba(111, 209, 174, .55) 62%); padding: 0 4px; margin-left: -4px; }
+  .hcc-pill, .hcc-go, .hcc-row, .hcc-two a, .tabbar a, .apt-cta .btn { transition: transform 300ms var(--spring), background-color 120ms; }
+  .hcc-pill:active, .hcc-go:active { transform: scale(.95); }
+  .hcc-row:active, .hcc-two a:active { transform: scale(.975); }
+  .tabbar a.on { animation: v3-tabpop 300ms var(--spring) both; }
+  .tabbar a.on svg { fill: rgba(111, 209, 174, .42); }
+}
+@keyframes v3-tabpop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tabbar a.on { animation: none; } .hcc-pill, .hcc-go, .hcc-row, .hcc-two a, .tabbar a, .apt-cta .btn { transition: none; } }
