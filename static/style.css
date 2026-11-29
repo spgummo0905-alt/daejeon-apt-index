@@ -6345,3 +6345,11 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .panel h2, body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .panel-head h2, body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) main h2 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
   body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .panel-head .muted, body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .panel > .muted { font-size: 14px; }
 }
+
+/* V3-10 첫 시야 위계 맞춤(폰): 머리줄 제목 + 큰 제목 + 접이식 소개 박스가 반복되던 찾기·비교·임장·역세권은 소개 박스를 화면에서 숨김(글은 코드에 그대로). 저장 안내가 든 MY는 숨기지 않고 박스 없는 한 줄로. 제목은 V3-9의 24px 그대로 */
+@media (max-width: 720px) {
+  body:is([data-page="finder"],[data-page="compare"],[data-page="projects"],[data-page="stations"]) .page-hero .hero-note { display: none; }
+  body[data-page="my"] .page-hero .hero-note { border: 0; background: none; border-radius: 0; }
+  body[data-page="my"] .page-hero .hero-note summary { min-height: 44px; padding: 0; font-size: 14px; color: var(--muted); }
+  body:is([data-page="finder"],[data-page="compare"],[data-page="projects"],[data-page="my"],[data-page="stations"]) .page-hero.lean h1, body[data-page="my"] .page-hero h1 { margin-bottom: 10px; }
+}
