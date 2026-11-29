@@ -32,7 +32,7 @@ def test_import_saved_places_is_one_save_after_confirmation_and_keeps_originals(
     assert seg.index("mutate(") < seg.index("DJ.toast(")                  # 저장이 된 뒤에만 알림
     assert "DJ.save(" not in seg and "favs" not in seg.replace("savedPlaces", "")   # 관심·코스 기록은 건드리지 않음
     assert "course.list" not in seg and "!st.auto" in PJ                  # 자동 코스(관심을 따라가는 것)는 이중으로 안 셈
-    assert "imp.dataset.pjImport" in PJ and "go(`담아 둔 ${have}곳 가져오기`, importSaved, true)" in PJ
+    assert "imp.dataset.pjImport" in PJ and "import: importSaved" in PJ      # 빈 화면 버튼과 위쪽 큰 버튼(V6-2 nextStep)이 같은 가져오기 함수
 
 def test_no_storage_shape_change():
     assert 'const KNOWN = new Set(["version", "id", "name", "goal", "region", "slugs", "archived", "created", "updated", "planned"]);' in STORE        # 프로젝트 저장 칸 목록이 한 글자도 안 바뀜
@@ -40,4 +40,4 @@ def test_no_storage_shape_change():
     assert "picks" not in STORE and "pick:" not in STORE
 
 def test_pure_helpers_exposed():
-    assert "window.DJProjectFlow = { search, selection, url, kinds, visited, saved, nextUnvisited };" in FL
+    assert "window.DJProjectFlow = { search, selection, url, kinds, visited, saved, nextUnvisited, nextStep, statusLine };" in FL

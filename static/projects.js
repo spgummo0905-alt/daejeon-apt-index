@@ -323,6 +323,7 @@
     find("[data-pj-count]").textContent = n ? `${n}곳` : "";
     find("[data-pj-report]").disabled = !n;
     nextVisit(n, logs, went);
+    foldLine(n, went, logs);
     const stats = find("[data-pj-stats]"); stats.replaceChildren();
     [["후보", n + "곳"], ["다녀온 단지", went + "곳"], ["방문 기록", logs.length + "건"]].forEach(([k, v]) => {
       const box = el("div", "pj-stat"); box.append(el("dd", "", v), el("dt", "", k)); stats.append(box);
@@ -340,17 +341,25 @@
     const box = find("[data-pj-next]"); box.replaceChildren(); box.hidden = current.archived;
     if (current.archived) return;
     const btns = [], go = (label, fn, primary) => { const b = el("button", "btn sm" + (primary ? " primary" : ""), label); b.type = "button"; b.addEventListener("click", fn); btns.push(b); };
-    let msg;
-    if (!n) {
-      const have = savedPlaces().length;   // 단지 화면에서 담아 둔 곳이 있으면 그것부터 가져오게(V6-1)
-      if (have) { msg = `관심 단지·임장 코스에 담아 둔 ${have}곳이 있어요. 후보로 가져올 수 있어요.`; go(`담아 둔 ${have}곳 가져오기`, importSaved, true); go("후보 찾으러 가기", openDiscover); }
-      else { msg = "먼저 눈여겨본 아파트를 담아 보세요."; go("후보 찾으러 가기", openDiscover, true); }
-    }
-    else if (n === 1) { msg = "한 곳만 더 담으면 비교할 수 있어요."; go("후보 더 찾기", openDiscover, true); }
-    else if (!went) { msg = "후보가 모였어요. 비교하고 가 볼 순서를 정해 보세요."; go("후보 비교하기", () => pickAndOpen("compare"), true); go("임장 코스 만들기", () => pickAndOpen("course")); }
-    else if (went < 2) { msg = "다녀온 곳의 느낌을 남겼어요. 다음 후보도 가 보세요."; go("방문 기록 남기기", () => workspace.open("history"), true); go("후보 비교하기", () => pickAndOpen("compare")); }
-    else { msg = "두 곳 이상 다녀왔어요. 기록을 보며 다시 비교해 보세요."; go("다시 비교하기", () => pickAndOpen("compare"), true); go("방문 기록 보기", () => workspace.open("history")); }
+    const usable = current.slugs.filter(s => D.bySlug[s]), names = Object.fromEntries(usable.map(s => [s, D.bySlug[s].n]));
+    const st = DJProjectFlow.nextStep({ n, went, saved: savedPlaces().length, order: usable, done: wentSet(), names, planned: current.planned, today: DJ.today() });
+    const act = { import: importSaved, find: openDiscover, order: () => pickAndOpen("compare"), field: () => workspace.open("field", st.slug),
+      organize: () => { const d = find("[data-pj-summary]"); if (!d.hidden) { const f = d.closest("details"); if (f) f.open = true; d.scrollIntoView({ behavior: DJ.calm ? "auto" : "smooth", block: "start" }); } else pickAndOpen("compare"); } };
+    go(st.label, act[st.id], true);
+    if (st.id === "order") go("임장 코스 만들기", () => pickAndOpen("course"));
+    if (st.id === "import") go("아파트 찾으러 가기", openDiscover);
+    if (st.id === "field" || st.id === "organize") go("후보 비교하기", () => pickAndOpen("compare"));
+    const msg = st.msg;
     box.append(el("p", "pj-next-t", "지금 할 일"), el("p", "pj-next-m", msg), ...btns);
+  }
+  // V6-2 한 줄 현황과 접힌 줄의 요약(모두 실제 기록에서 센 사실만, 판단 없음)
+  function foldLine(n, went, logs) {
+    const line = find("[data-pj-line]"); line.hidden = current.archived || !n;
+    line.textContent = DJProjectFlow.statusLine(n, went, current.planned, niceDate);
+    const put = (k, t) => { const e = find(`[data-pj-fold-s="${k}"]`); if (e) e.textContent = t; };
+    put("cands", n ? `${n}곳 · 다녀온 ${went}곳` : "아직 담은 후보가 없어요");
+    put("plan", current.planned ? `${niceDate(current.planned)} 예정` : "예정일 없음");
+    put("rec", went ? `${went}곳 · 방문 기록 ${logs.length}건` : "아직 다녀온 곳이 없어요");
   }
   // 아래 고정 '현장 체크 시작': 아직 안 다녀온 첫 후보의 기존 현장 체크 화면을 연다(새 저장 없음). 다 다녀왔으면 첫 후보
   function startBar() {
