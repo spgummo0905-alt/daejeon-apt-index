@@ -564,6 +564,7 @@ def build(table: pd.DataFrame, hist: pd.DataFrame, trades: pd.DataFrame, meta: d
         value_list=value_list, value_ref=value_ref, board=month["board"], ticker=month["ticker"],
         leaders=month["leaders"], pulse=month["pulse"], movein=movein_mod.view(movein_rows or [], gus),
         hero_cards=sorted((r for r in rows if not r["small"] and r.get("rank")), key=lambda r: r["rank"])[:3],
+        finder_cfg=__import__("json").dumps(cfg.raw.get("finder", {}), ensure_ascii=False),
         **common), encoding="utf-8")
     # 인트로: 처음 온 사람에게 한 번 보여 주는 소개 (첫 화면이 이리로 한 번 보냄). 등급 분포·1위 카드·뜨거운 동네는 실제 자료
     ranked = sorted((r for r in rows if not r["small"] and r.get("rank")), key=lambda r: r["rank"])

@@ -51,6 +51,8 @@ try {
         <input type="search" data-search-go placeholder="단지·지역·예산으로 찾아보기" aria-label="단지·동·역 이름이나 조건으로 찾기" enterkeyhint="search">
       </div>
       {# E1 홈(시안 A 구조, 폰 전용): 큰 제목 → 한 줄 설명 → 검색 → 아이콘 4개 → 이번 주말 큰 카드 → 최근 눈여겨본 집 → 안내 박스. 값은 기존 기록(프로젝트·최근 본 단지)에서만 #}
+      {# V3-5 내 조건 묶음(폰): 저장된 조건(찾기와 같은 계산, 읽기만)이 있으면 '내 조건 N곳'+보기, 없으면 예산 칩. 값·저장은 새로 만들지 않음 (static/home-cond.js) #}
+      <section class="hc-cond" data-hc-cond aria-label="내 조건" hidden></section>
       <nav class="hm-quick" aria-label="바로가기">
         <a href="finder.html"><span class="hm-qi"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>집 찾기</a>
         <a href="map.html"><span class="hm-qi"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg></span>지도</a>
@@ -517,6 +519,7 @@ addEventListener("hashchange",function(){if(location.hash==="#map")go()})})();</
 {% endif %}
 {% if charts.map or kakao_js_key %}<script src="static/cliffs.js?v={{ v }}"></script>{% endif %}
 <script src="static/housecard.js?v={{ v }}"></script>
+<script id="finder-cfg" type="application/json">{{ finder_cfg | safe }}</script><script src="static/workplaces.js?v={{ v }}"></script><script src="static/findcond.js?v={{ v }}"></script><script src="static/home-cond.js?v={{ v }}" defer></script>
 <script src="static/home.js?v={{ v }}"></script><script src="static/home-fold.js?v={{ v }}" defer></script><script src="static/onb-banner.js?v={{ v }}" defer></script>
 <script src="static/board.js?v={{ v }}"></script>
 {% endblock %}

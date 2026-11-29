@@ -6232,3 +6232,54 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body[data-page="apt"] .pb-board { box-shadow: none; border-radius: 20px; padding-top: 6px; }
   body[data-page="apt"] .apt-actions [data-compare-here], body[data-page="apt"] .apt-actions [data-loc-here] { display: none; }   /* 비교는 위 '다른 집과 비교', 입지는 위 '입지 보기'와 같은 길. 관심·일조·현장 체크·공유는 남김 */
 }
+
+/* V3-5 홈 본문(폰) + 글래스: 큰 제목·아이콘 4칸·주말 카드를 '내 조건 N곳' 묶음 하나로. 위에 떠 있는 아래 탭·하단 버튼에만 유리 느낌(리퀴드 글래스)을 입힘. 평평한 면에는 쓰지 않음. 옛 칸은 지우지 않고 숨김 */
+.hc-cond, .hcc-recent { display: none; }
+@media (max-width: 720px) {
+  body[data-page="index"] .hm-quick, body[data-page="index"] .hm-hero, body[data-page="index"] .hm-insight { display: none; }
+  body[data-page="index"] .hc-cond:not([hidden]) { display: block; margin-top: 14px; padding: 16px 18px 6px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+  .hcc-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .hcc-head b { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .hcc-edit { display: inline-flex; align-items: center; min-height: 44px; padding-left: 14px; font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
+  .hcc-num { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 10px; }
+  .hcc-num .n { font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .hcc-num .u { font-size: 17px; font-weight: 600; color: var(--text); }
+  .hcc-chips, .hcc-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hcc-chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 12px; background: var(--surface-2, rgba(127,127,127,.12)); font-size: 14px; font-weight: 600; }
+  .hcc-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hcc-pill { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; padding: 4px; border-radius: 14px; background: var(--surface-2, rgba(127,127,127,.12)); color: var(--text); text-decoration: none; transition: transform 120ms, background 150ms; }
+  .hcc-pill:active { transform: scale(.97); }
+  .hcc-pill b { font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .hcc-pill small { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hcc-go { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 700; text-decoration: none; transition: transform 120ms; }
+  .hcc-go:active { transform: scale(.98); }
+  .hcc-two { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border-top: 1px solid var(--border); }
+  .hcc-two a { display: flex; align-items: center; justify-content: center; min-height: 56px; font-size: 16px; font-weight: 600; color: var(--text); text-decoration: none; }
+  .hcc-two a:first-child { border-right: 1px solid var(--border); }
+  body[data-page="index"] .hcc-recent { display: block; margin-top: 18px; }
+  .hcc-rh b { font-size: 17px; font-weight: 700; }
+  .hcc-list { margin-top: 10px; padding: 4px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+  .hcc-row { display: flex; align-items: center; gap: 12px; min-height: 68px; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; transition: transform 120ms; }
+  .hcc-row:last-child { border-bottom: 0; }
+  .hcc-row:active { transform: scale(.985); }
+  .hcc-g { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font-size: 15px; font-weight: 700; }
+  .hcc-mid { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .hcc-mid b { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .hcc-mid small, .hcc-rt small { font-size: 14px; color: var(--muted); }
+  .hcc-rt { flex: none; display: grid; gap: 2px; text-align: right; }
+  .hcc-rt b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+/* 글래스: 아래 탭과 하단 고정 버튼(위에 떠 있는 것)만 */
+@media (max-width: 720px) {
+  .tabbar { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); border-radius: 999px; border: .5px solid rgba(255,255,255,.55); padding: 4px 6px;
+    background: linear-gradient(135deg, rgba(255,255,255,.66), rgba(255,255,255,.36)); backdrop-filter: blur(22px) saturate(1.9) brightness(1.05); -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.05);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.25), 0 10px 30px rgba(10,24,20,.22); }
+  .tabbar a { border-radius: 999px; min-height: 52px; color: #27352f; }
+  .tabbar a.on { color: var(--accent); background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.65)); box-shadow: inset 0 1.5px 0 #fff, 0 2px 8px rgba(10,24,20,.18); }
+  body { padding-bottom: 92px; }
+  .apt-cta .btn:not(.done), .hcc-go { position: relative; overflow: hidden; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18), 0 10px 24px rgba(8,30,25,.35); border: .5px solid rgba(140,215,185,.5); }
+  .apt-cta .btn:not(.done)::before, .hcc-go::before { content: ""; position: absolute; left: 8%; right: 8%; top: 2px; height: 38%; border-radius: 999px; background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,0)); pointer-events: none; }
+}
+@media (prefers-color-scheme: dark) { @media (max-width: 720px) { .tabbar { background: linear-gradient(135deg, rgba(40,52,48,.7), rgba(24,34,30,.5)); border-color: rgba(255,255,255,.14); } .tabbar a { color: #cfd8d3; } .tabbar a.on { background: rgba(255,255,255,.14); color: #9be8cc; box-shadow: none; } } }
+@media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabbar { background: var(--surface); } }
