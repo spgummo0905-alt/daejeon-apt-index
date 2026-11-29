@@ -6415,3 +6415,15 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body:is([data-page="themes"], [data-page="stations"]) :is(.theme .in > a, .st-items > li) { border-bottom-color: rgba(255,255,255,.12); }
   body:is([data-page="themes"], [data-page="stations"]) :is(.theme-pill, .st-filter) { background: var(--surface); }
 }
+
+/* V4-3 글씨가 색에 묻히는 곳 정리: ① 어두운 설정의 홈 큰 숫자(민트 글자)가 같은 민트 형광펜에 묻힘 → 형광펜을 옅게 ② 상세 '(전용 84)' 글자에 투명도 .8이 겹쳐 3.8:1 → 투명도 제거 ③ 밝은 설정에서 4.4:1이던 작은 링크 두 곳(확인하고 기록하기 ›, 역 이름 표시)을 4.5:1 이상으로 */
+@media (max-width: 720px) {
+  body[data-page="apt"] .mc-under .ar small { opacity: 1; }
+}
+@media (prefers-color-scheme: dark) and (max-width: 720px) {
+  .hcc-num .n { background: linear-gradient(transparent 62%, rgba(111, 209, 174, .22) 62%); }
+}
+@media (prefers-color-scheme: light) and (max-width: 720px) {
+  .pb-check b { color: #0f6a4f; }
+  .lm-dot.stn span { color: #1f64bd; }
+}
