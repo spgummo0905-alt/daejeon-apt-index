@@ -6165,3 +6165,232 @@ input, textarea { caret-color: var(--accent); }
 /* L1 한글 줄바꿈: 문장은 줄 끝에 한두 글자만 남지 않게(text-wrap: pretty), 짧은 이름표·칸 글은 줄 길이를 고르게(balance). 글자 크기·문구는 그대로이고 지원하지 않는 폰은 지금과 같게 보임 */
 p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .it-sub, .acct-fine { text-wrap: pretty; }
 .cat-v, .cat-row b, .seg-btn, .ac-meta, .it-grades span, .badge-name, .ls em, .pt-s, .nb, .tc-why, .pc-now > span { text-wrap: balance; }
+
+/* V3-1 홈 머리줄 정리(폰): 큰 제목·설명 문장과 중복 버튼(카드첩 책·돋보기)을 걷어냄. 검색은 바로 아래 검색창, 카드첩은 아래 탭·목록 쪽으로. 지역·로그인 버튼과 모든 기능(검색 창 단축키 포함)은 그대로 */
+@media (max-width: 720px) {
+  body[data-page="index"] .hm-h1, body[data-page="index"] .hm-sub { display: none; }
+  body[data-page="index"] .hd-cards, body[data-page="index"] .hs-btn { display: none; }
+}
+
+/* V3-2 상세 첫 화면(폰): 카드를 평평한 정보 면으로, 위에서 아래로 이름 → 사실 4칸 → 가격(실거래 크게, 추정 작게). 마크업·저장·점수는 그대로이고 보이는 모양만 바꿈. 카드 장식(금속 테두리·일련번호·마름모)은 카드첩 화면 쪽에만 남음 */
+.mc-facts { display: none; }
+@media (max-width: 720px) {
+  body[data-page="apt"] .mc { --ink: var(--text); --sub: var(--muted); --glass: var(--surface-2, rgba(0,0,0,.04)); --line: var(--border); --track: rgba(127,127,127,.18);
+    padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: none; }
+  body[data-page="apt"] .mc-in { background: none; border-radius: 20px; padding: 18px 18px 14px; color: var(--text); }
+  body[data-page="apt"] .mc-in::before { display: none; }
+  body[data-page="apt"] .mc-emblem { width: 36px; height: 36px; font-size: 18px; }
+  body[data-page="apt"] .mc-title .mc-name { font-size: 24px; font-weight: 700; }
+  body[data-page="apt"] .mc-title p { color: var(--muted); font-size: 14px; }
+  body[data-page="apt"] .mc-score strong { font-size: 32px; font-weight: 700; color: var(--text); background: none; -webkit-text-fill-color: currentColor; }
+  body[data-page="apt"] .mc-score small, body[data-page="apt"] .mc-rk { color: var(--muted); }
+  body[data-page="apt"] .mc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); margin: 14px 0 0; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  body[data-page="apt"] .mc-facts > div { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; padding: 0 4px; min-width: 0; text-align: center; border-right: 1px solid var(--border); }
+  body[data-page="apt"] .mc-facts > div:last-child { border-right: 0; }
+  body[data-page="apt"] .mc-facts dd { margin: 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+  body[data-page="apt"] .mc-facts dt { font-size: 14px; color: var(--muted); line-height: 1.25; word-break: keep-all; }
+  body[data-page="apt"] .mc-foot, body[data-page="apt"] .mc-strip { display: none; }
+  body[data-page="apt"] .mc-under { margin-top: 14px; }
+  body[data-page="apt"] .mc-prices { grid-template-columns: 1fr; gap: 0; }
+  body[data-page="apt"] .mc-under .mc-price { background: none; border: 0; padding: 0; min-height: 0; border-radius: 0; }
+  body[data-page="apt"] .mc-under .mc-price b { font-size: 34px; font-weight: 700; color: var(--text); letter-spacing: -.02em; }
+  body[data-page="apt"] .mc-under .mc-price > span { color: var(--muted); }
+  body[data-page="apt"] .mc-est { background: none; border: 0; border-top: 1px solid var(--border); border-radius: 0; margin-top: 10px; padding: 10px 0 0; min-height: 0; flex-direction: row; align-items: baseline; justify-content: space-between; gap: 8px; }
+  body[data-page="apt"] .mc-est small, body[data-page="apt"] .mc-est span { font-size: 14px; color: var(--muted); }
+  body[data-page="apt"] .mc-est b { font-size: 18px; font-weight: 600; color: var(--text); }
+  body[data-page="apt"] .mc-pnote { color: var(--muted); }
+  body[data-page="apt"] .mc-est > span { display: none; }   /* "84㎡로 맞추면"과 같은 말이라 한 번만 */
+  body[data-page="apt"] .mc-badges { display: none; }       /* 학원가·세대수 배지는 위 사실 4칸과 같은 값 */
+}
+
+/* V3-3 상세 점수 근거(폰): '전체 평가 펼치기'를 누르지 않아도 항목별 점수 막대가 첫 화면 아래에 바로 보임. 버튼은 화면에서만 숨기고 마크업·스크립트·계산은 그대로 */
+@media (max-width: 719px) {
+  body[data-page="apt"] .mc-more-btn { display: none; }
+  body[data-page="apt"] .mc-more[hidden] { display: block !important; }   /* 전역 [hidden] 규칙을 이겨야 폰에서 항상 보임 */
+  body[data-page="apt"] .mc-key { display: none; }
+  body[data-page="apt"] .mc-more { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--border); }
+  body[data-page="apt"] .mc-stats { margin: 0; gap: 4px; }
+  body[data-page="apt"] .mc-stats > div { grid-template-columns: 112px minmax(0, 1fr) 34px; min-height: 44px; align-items: center; }
+  body[data-page="apt"] .mc-stats .n { font-size: 15px; font-weight: 600; color: var(--text); }
+  body[data-page="apt"] .mc-stats .v { font-size: 16px; font-weight: 700; color: var(--text); }
+  body[data-page="apt"] .mc-stats .bar { height: 8px; background: var(--track); }
+  body[data-page="apt"] .mc-stats .bar i { background: var(--accent); }
+  body[data-page="apt"] .mc-stats > div.mc-grp { min-height: 0; color: var(--muted); font-size: 14px; }
+  body[data-page="apt"] .mc-stats > div.mc-grp span, body[data-page="apt"] .mc-stats > div.mc-grp em { font-size: 14px; font-weight: 600; color: var(--muted); }
+  body[data-page="apt"] .mc-stats .ds { color: var(--muted); font-size: 14px; }
+  body[data-page="apt"] .mc-ev { display: none; }   /* 실거래 근거 블록은 위 가격과 아래 '최근 거래'에 같은 값이 있음 */
+  body[data-page="apt"] .mc-stats > div.ref, body[data-page="apt"] .mc-stats > div.mc-grp:not(:first-child) { display: none; }   /* 참고 지표(거래량·신축도·입지 대비 가격)는 아래 '종합 지수는 어떻게 계산됐을까요?'에 그대로 있음 */
+}
+
+/* V3-4 상세 카드 아래(폰): 같은 가격이 두 번 나오던 가격판 윗부분을 걷고, 파스텔 타일은 한 가지 중립 면으로, 아이콘 줄 글자는 14px로. 마크업·저장·버튼 동작은 그대로이고 보이는 모양만 바꿈. 면적 기준 설명은 카드 안 문구(mc-pnote)가 맡음 */
+@media (max-width: 719px) {
+  body[data-page="apt"] .pb-prices, body[data-page="apt"] .pb-note { display: none; }
+  body[data-page="apt"] .apt-tile-loc, body[data-page="apt"] .apt-tile-cmp { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); min-height: 56px; align-content: center; justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; gap: 10px; font-weight: 600; }
+  body[data-page="apt"] .apt-tile .ic { color: var(--accent); }
+  body[data-page="apt"] .apt-tile[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
+  body[data-page="apt"] .apt-actions .action-btn { font-size: 14px; font-weight: 600; }
+  body[data-page="apt"] .pb-board { box-shadow: none; border-radius: 20px; padding-top: 6px; }
+  body[data-page="apt"] .apt-actions [data-compare-here], body[data-page="apt"] .apt-actions [data-loc-here] { display: none; }   /* 비교는 위 '다른 집과 비교', 입지는 위 '입지 보기'와 같은 길. 관심·일조·현장 체크·공유는 남김 */
+}
+
+/* V3-5 홈 본문(폰) + 글래스: 큰 제목·아이콘 4칸·주말 카드를 '내 조건 N곳' 묶음 하나로. 위에 떠 있는 아래 탭·하단 버튼에만 유리 느낌(리퀴드 글래스)을 입힘. 평평한 면에는 쓰지 않음. 옛 칸은 지우지 않고 숨김 */
+.hc-cond, .hcc-recent { display: none; }
+@media (max-width: 720px) {
+  body[data-page="index"] .hm-quick, body[data-page="index"] .hm-hero, body[data-page="index"] .hm-insight { display: none; }
+  body[data-page="index"] .hc-cond:not([hidden]) { display: block; margin-top: 14px; padding: 16px 18px 6px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+  .hcc-head { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+  .hcc-head b { font-size: 15px; font-weight: 600; color: var(--muted); }
+  .hcc-edit { display: inline-flex; align-items: center; min-height: 44px; padding-left: 14px; font-size: 15px; font-weight: 600; color: var(--accent); text-decoration: none; }
+  .hcc-num { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 10px; }
+  .hcc-num .n { font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .hcc-num .u { font-size: 17px; font-weight: 600; color: var(--text); }
+  .hcc-chips, .hcc-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .hcc-chip { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 12px; background: var(--surface-2, rgba(127,127,127,.12)); font-size: 14px; font-weight: 600; }
+  .hcc-pills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hcc-pill { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 56px; padding: 4px; border-radius: 14px; background: var(--surface-2, rgba(127,127,127,.12)); color: var(--text); text-decoration: none; transition: transform 120ms, background 150ms; }
+  .hcc-pill:active { transform: scale(.97); }
+  .hcc-pill b { font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .hcc-pill small { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .hcc-go { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 700; text-decoration: none; transition: transform 120ms; }
+  .hcc-go:active { transform: scale(.98); }
+  .hcc-two { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border-top: 1px solid var(--border); }
+  .hcc-two a { display: flex; align-items: center; justify-content: center; min-height: 56px; font-size: 16px; font-weight: 600; color: var(--text); text-decoration: none; }
+  .hcc-two a:first-child { border-right: 1px solid var(--border); }
+  body[data-page="index"] .hcc-recent { display: block; margin-top: 18px; }
+  .hcc-rh b { font-size: 17px; font-weight: 700; }
+  .hcc-list { margin-top: 10px; padding: 4px 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); }
+  .hcc-row { display: flex; align-items: center; gap: 12px; min-height: 68px; border-bottom: 1px solid var(--border); color: var(--text); text-decoration: none; transition: transform 120ms; }
+  .hcc-row:last-child { border-bottom: 0; }
+  .hcc-row:active { transform: scale(.985); }
+  .hcc-g { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; font-size: 15px; font-weight: 700; }
+  .hcc-mid { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .hcc-mid b { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .hcc-mid small, .hcc-rt small { font-size: 14px; color: var(--muted); }
+  .hcc-rt { flex: none; display: grid; gap: 2px; text-align: right; }
+  .hcc-rt b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+/* 글래스: 아래 탭과 하단 고정 버튼(위에 떠 있는 것)만 */
+@media (max-width: 720px) {
+  .tabbar { left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); border-radius: 999px; border: .5px solid rgba(255,255,255,.55); padding: 4px 6px;
+    background: linear-gradient(135deg, rgba(255,255,255,.66), rgba(255,255,255,.36)); backdrop-filter: blur(22px) saturate(1.9) brightness(1.05); -webkit-backdrop-filter: blur(22px) saturate(1.9) brightness(1.05);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.25), 0 10px 30px rgba(10,24,20,.22); }
+  .tabbar a { border-radius: 999px; min-height: 52px; color: #27352f; }
+  .tabbar a.on { color: var(--accent); background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.65)); box-shadow: inset 0 1.5px 0 #fff, 0 2px 8px rgba(10,24,20,.18); }
+  body { padding-bottom: 92px; }
+  .apt-cta .btn:not(.done), .hcc-go { position: relative; overflow: hidden; box-shadow: inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18), 0 10px 24px rgba(8,30,25,.35); border: .5px solid rgba(140,215,185,.5); }
+  .apt-cta .btn:not(.done)::before, .hcc-go::before { content: ""; position: absolute; left: 8%; right: 8%; top: 2px; height: 38%; border-radius: 999px; background: linear-gradient(rgba(255,255,255,.16), rgba(255,255,255,0)); pointer-events: none; }
+}
+@media (prefers-color-scheme: dark) { @media (max-width: 720px) { .tabbar { background: linear-gradient(135deg, rgba(40,52,48,.7), rgba(24,34,30,.5)); border-color: rgba(255,255,255,.14); } .tabbar a { color: #cfd8d3; } .tabbar a.on { background: rgba(255,255,255,.14); color: #9be8cc; box-shadow: none; } } }
+@media (prefers-reduced-transparency: reduce) { .tabbar { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabbar { background: var(--surface); } }
+
+/* V3-6 아이폰 결(폰): 회색 바탕 위에 테두리 없는 흰 면, 회색으로 채운 검색칸, 납작한 알약 버튼(반사 띠·짙은 그림자 제거), 목록 구분선은 글자 시작 위치부터 가늘게. 홈과 아래 탭만. 색 규칙·기능·마크업은 그대로 */
+@media (max-width: 720px) {
+  body[data-page="index"] { background: #F1EFE8; }
+  body[data-page="index"] .hc-cond:not([hidden]), body[data-page="index"] .hcc-list, body[data-page="index"] .ob-banner { border: 0; box-shadow: none; background: #fff; border-radius: 22px; }
+  body[data-page="index"] .ob-banner .ob-bn-art { background: #EEF4F0; }
+  body[data-page="index"] .hero-main .hero-search input { background: rgba(120,116,100,.12); border: 0; box-shadow: none; border-radius: 14px; }
+  body[data-page="index"] .hero-main .hero-search input:focus { background: #fff; box-shadow: 0 0 0 2px var(--accent); }
+  .hcc-go { box-shadow: none; border: 0; background: var(--accent); }
+  .hcc-go::before, .apt-cta .btn:not(.done)::before { display: none; }
+  .apt-cta .btn:not(.done) { box-shadow: 0 4px 14px rgba(8,30,25,.22); border: 0; }
+  .hcc-two { border-top: 0; margin-top: 4px; }
+  .hcc-two a { color: var(--accent); }
+  .hcc-two a:first-child { border-right: 0; }
+  .hcc-chip, .hcc-pill { background: rgba(120,116,100,.12); }
+  .hcc-row { border-bottom: 0; position: relative; }
+  .hcc-row + .hcc-row::before { content: ""; position: absolute; top: 0; left: 44px; right: 0; height: .5px; background: rgba(60,60,50,.22); }
+  .hcc-list { padding: 2px 16px; }
+  .hcc-rh b { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+  .hcc-rh { padding: 0 4px; }
+  .hcc-num .n { font-weight: 700; }
+}
+
+/* V3-7 아이폰 결 확대(폰): 홈에서 쓴 결을 상세·찾기·순위·비교·MY·임장·지도·테마·역세권에도. 회색빛 바탕 위 테두리 없는 흰 면, 회색으로 채운 입력칸·칩, 납작한 버튼. 기능·마크업·색 규칙은 그대로이고 보이는 모양만 */
+@media (max-width: 720px) {
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) { background: #F1EFE8; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .panel, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .hero-note, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pb-board, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .mc, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .sv-adv, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .acct, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .hc-my, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .top-card { border: 0; box-shadow: none; background: #fff; border-radius: 22px; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .hero-note { border-radius: 16px; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) input[type="search"], body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) input[type="text"], body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) select, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .field input { background: rgba(120,116,100,.12); border: 0; box-shadow: none; border-radius: 14px; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .sv-opt, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .chip, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .seg-btn:not(.active) { border: 0; background: rgba(120,116,100,.12); box-shadow: none; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .sv-opt[aria-pressed="true"], body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .sv-opt.on, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .chip.active, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .btn:not(.primary):not(.link-btn) { border: 0; background: rgba(120,116,100,.12); box-shadow: none; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .btn.primary { box-shadow: none; border: 0; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .apt-tile-loc, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .apt-tile-cmp { background: #fff; box-shadow: none; }
+}
+@media (max-width: 720px) {
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .rg-btn, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .hs-btn, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .acct-btn { background: #fff; border: 0; box-shadow: none; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .seg-btn:not(.active), body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .sv-seg .seg-btn:not([aria-pressed="true"]) { background: #fff; border: 0; box-shadow: none; }
+  body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd1, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd2, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd3 { border: 0; box-shadow: none; background: rgba(120,116,100,.10); }
+}
+
+/* V3-8 아이폰 결 마무리(폰): 카드첩도 같은 회색빛 바탕과 테두리 없는 흰 면. 테마·역세권 목록 줄은 상자 대신 가는 구분선. 카드 그림 자체·등급색·기능은 그대로 */
+@media (max-width: 720px) {
+  body[data-page="cards"] { background: #F1EFE8; }
+  body[data-page="cards"] .panel, body[data-page="cards"] .album-empty, body[data-page="cards"] .empty-next { border: 0; box-shadow: none; background: #fff; border-radius: 22px; }
+  body[data-page="cards"] .btn:not(.primary) { border: 0; background: rgba(120,116,100,.12); box-shadow: none; }
+  body[data-page="cards"] .btn.primary { box-shadow: none; border: 0; }
+  body:is([data-page="themes"], [data-page="stations"]) :is(.theme .in > a, .st-items > li) { border: 0; border-radius: 0; background: none; box-shadow: none; border-bottom: .5px solid rgba(60,60,50,.22); }
+  body:is([data-page="themes"], [data-page="stations"]) :is(.theme .in > a:last-child, .st-items > li:last-child) { border-bottom: 0; }
+  body:is([data-page="themes"], [data-page="stations"]) :is(.theme-pill, .st-filter) { border: 0; box-shadow: none; background: #fff; }
+}
+
+/* V3-9 화면 틀 통일(폰): 화면마다 제각각이던 제목 크기(22~30px)·소제목·설명 양을 한 규칙으로. 제목 24px 800 하나, 소제목 18px, 이름표 위 작은 글(eyebrow)은 숨기고, 긴 설명 문단(lead)은 첫 시야에서 접힘 대신 숨김 처리하지 않고 한 줄로 줄임. 글을 지우지 않고 보이는 양과 크기만 맞춤 */
+@media (max-width: 720px) {
+  body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .page-hero { padding: 14px 0 6px; }
+  body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .page-hero h1, body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .ac-head h1 { font-size: 24px; line-height: 1.25; font-weight: 800; letter-spacing: -.02em; margin: 0 0 8px; }
+  body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .page-hero .eyebrow, body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .ac-label { display: none; }
+  body:is([data-page="rank"],[data-page="themes"],[data-page="stations"]) .page-hero .lead { display: none; }   /* 머리줄에 화면 이름이 이미 있어 같은 말을 되풀이하는 소개 문단은 화면에서만 숨김(글은 코드에 그대로). 기간·거래 건수 같은 근거 문구는 숨기지 않음 */
+  body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .ac-sub { font-size: 15px; color: var(--muted); }
+  body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .panel h2, body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .panel-head h2, body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) main h2 { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+  body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .panel-head .muted, body:is([data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="themes"],[data-page="stations"],[data-page="cards"]) .panel > .muted { font-size: 14px; }
+}
+
+/* V3-10 첫 시야 위계 맞춤(폰): 머리줄 제목 + 큰 제목 + 접이식 소개 박스가 반복되던 찾기·비교·임장·역세권은 소개 박스를 화면에서 숨김(글은 코드에 그대로). 저장 안내가 든 MY는 숨기지 않고 박스 없는 한 줄로. 제목은 V3-9의 24px 그대로 */
+@media (max-width: 720px) {
+  body:is([data-page="finder"],[data-page="compare"],[data-page="projects"],[data-page="stations"]) .page-hero .hero-note { display: none; }
+  body[data-page="my"] .page-hero .hero-note { border: 0; background: none; border-radius: 0; }
+  body[data-page="my"] .page-hero .hero-note summary { min-height: 44px; padding: 0; font-size: 14px; color: var(--muted); }
+  body:is([data-page="finder"],[data-page="compare"],[data-page="projects"],[data-page="my"],[data-page="stations"]) .page-hero.lean h1, body[data-page="my"] .page-hero h1 { margin-bottom: 10px; }
+}
+
+/* V3-11 반복 문장 합치기(폰): 비교는 '0 / 2곳 이상'과 '2곳 더 담으면 비교할 수 있어요'가 같은 뜻이라 앞 줄을 화면에서 숨기고 한 문장만. 안내가 없을 때 빈 줄 자리도 접음. 순위·테마의 소제목 아래 설명 한 줄(기간·건수 근거)은 남기고 같은 말이 되풀이되는 제목 옆 부가 설명만 정리 */
+@media (max-width: 720px) {
+  body[data-page="compare"] .vs-prog { display: none; }
+  body[data-page="compare"] .vs-need { min-height: 0; margin: 10px 0 12px; font-size: 16px; font-weight: 600; }
+  body[data-page="compare"] .vs-need:empty { display: none; }
+  body[data-page="compare"] .vs-start > .muted.center { display: none; }
+}
+
+/* V3-12 통통 튀는 세 가지(폰): ① 홈 큰 숫자 아래 민트 형광펜 ② 눌림과 선택에 탄성(살짝 튕겨 돌아옴) ③ 선택된 탭 아이콘을 민트로 채움. 새 색은 이미 쓰는 민트뿐. 파스텔 색 타일·기울인 표식은 쓰지 않음. 줄이는 모션 설정이면 움직임 끔 */
+@media (max-width: 720px) {
+  :root { --spring: cubic-bezier(.34, 1.56, .64, 1); }
+  .hcc-num .n { background: linear-gradient(transparent 62%, rgba(111, 209, 174, .55) 62%); padding: 0 4px; margin-left: -4px; }
+  .hcc-pill, .hcc-go, .hcc-row, .hcc-two a, .tabbar a, .apt-cta .btn { transition: transform 300ms var(--spring), background-color 120ms; }
+  .hcc-pill:active, .hcc-go:active { transform: scale(.95); }
+  .hcc-row:active, .hcc-two a:active { transform: scale(.975); }
+  .tabbar a.on { animation: v3-tabpop 300ms var(--spring) both; }
+  .tabbar a.on svg { fill: rgba(111, 209, 174, .42); }
+}
+@keyframes v3-tabpop { 0% { transform: scale(.86); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .tabbar a.on { animation: none; } .hcc-pill, .hcc-go, .hcc-row, .hcc-two a, .tabbar a, .apt-cta .btn { transition: none; } }
+
+/* V3-13 홈·MY 첫 시야 마무리(폰): 맞춤 설정 안내 띠는 설명 줄과 아이콘을 접어 한 줄 띠로(글·버튼·닫기·저장은 그대로). MY는 머리줄에 '나의 집감'이 이미 있어 큰 제목을 화면에서 숨기고 화면 낭독·검색엔진용으로만 남김(홈의 hm-seo와 같은 방식) */
+@media (max-width: 720px) {
+  body[data-page="index"] .ob-banner:not([hidden]) { padding: 4px 4px 4px 14px; margin: 0 0 12px; gap: 6px; border: 0; border-radius: 20px; background: #fff; }
+  body[data-page="index"] .ob-bn-art, body[data-page="index"] .ob-bn-t small { display: none; }
+  body[data-page="index"] .ob-bn-t b { font-size: 16px; font-weight: 600; }
+  body[data-page="my"] .page-hero h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body[data-page="my"] .page-hero { padding-top: 4px; }
+}
+
+/* V3-14 테마 칩 누르는 칸 복구(폰): 아이폰 결 정리(V3-8) 뒤 칩 높이가 40px로 줄어 있어 44px 기준으로 되돌림. 모양·색은 그대로 */
+@media (max-width: 720px) {
+  body[data-page="themes"] .theme-pill { min-height: 44px; }
+}
+
+/* V3-15 작은 누르는 칸 넓히기(폰): 모양은 그대로, 눈에 안 보이는 누르는 영역만 44px로. MY 개인정보 링크만(측정 16px). 카드첩 뒤집기·출처 링크·거래 내역 링크는 기존 규칙으로 이미 44px 안팎 */
+@media (max-width: 720px) {
+  .acct-fine a { position: relative; }
+  .acct-fine a::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
+}

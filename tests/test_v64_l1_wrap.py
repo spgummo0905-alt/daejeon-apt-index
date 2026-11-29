@@ -3,6 +3,8 @@ import pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 def r(p): return (R / p).read_text(encoding="utf8")
 CSS = r("static/style.css"); B = CSS[CSS.index("/* L1 한글"):]
+_n = B.find("\n/* ", 5)
+if _n > 0: B = B[:_n]      # 자기 블록만(뒤에 붙는 블록의 글자 크기를 잘못 잡지 않게)
 
 def test_sentences_use_pretty_wrap_and_short_labels_use_balance():
     assert "p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .it-sub, .acct-fine { text-wrap: pretty; }" in B

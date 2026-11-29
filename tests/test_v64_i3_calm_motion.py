@@ -3,6 +3,8 @@ import pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 CSS = (R / "static/style.css").read_text(encoding="utf8")
 B = CSS[CSS.index("/* I3 누름"):]
+_n = B.find("\n/* V3-")
+if _n > 0: B = B[:_n]      # 뒤에 붙은 V3 블록은 검사 대상이 아님
 
 def test_press_scales_are_two_steps_only_in_the_i3_rules():
     assert re.findall(r"scale\(([^)]*)\)", B) == [".96", ".98"]

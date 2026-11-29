@@ -3,6 +3,8 @@ import pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 def r(p): return (R / p).read_text(encoding="utf8")
 CSS = r("static/style.css"); B = CSS[CSS.index("/* I2 조용한 색"):]
+_n = B.find("\n/* V3-")
+if _n > 0: B = B[:_n]      # 뒤에 붙은 V3 블록은 검사 대상이 아님
 
 def test_english_kickers_replaced_by_korean_everywhere_they_are_set():
     assert "WEEKEND PLAN" not in r("templates/index.html") + r("static/app.js") and "MY COLLECTION" not in r("templates/cards.html")
