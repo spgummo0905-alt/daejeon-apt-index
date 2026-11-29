@@ -6414,4 +6414,27 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd1, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd2, body:is([data-page="apt"],[data-page="finder"],[data-page="rank"],[data-page="compare"],[data-page="my"],[data-page="projects"],[data-page="map"],[data-page="themes"],[data-page="stations"]) .pd3 { background: rgba(255,255,255,.06); }
   body:is([data-page="themes"], [data-page="stations"]) :is(.theme .in > a, .st-items > li) { border-bottom-color: rgba(255,255,255,.12); }
   body:is([data-page="themes"], [data-page="stations"]) :is(.theme-pill, .st-filter) { background: var(--surface); }
+/* V4-1 상세 '임장 코스에 넣기' 두 개로 보이는 구간 정리(폰): 본문 버튼이 하단 메뉴 뒤에 걸쳐 비칠 때만 투명. 자리·누르기·저장은 그대로 */
+@media (max-width: 720px) {
+  .apt-cta-inline.peek { opacity: 0; pointer-events: none; }
+}
+
+/* V4-2 확인된 불편 4가지 정리(폰): ① 두 칸짜리 고르기 버튼(정렬·걸어서/차로·기간·보기)에서 고른 쪽이 크림 바탕 위 흰 면 하나라 안 보임 → 진한 초록 바탕+흰 글자 ② 테마 칩에 '지금 읽는 구역' 표시(기존 scrollSpy 재사용, 산출 방법 목차는 기존 .jump a.on 그대로) ③ 아이폰이 입력칸을 누르면 화면을 저절로 키우는 16px 미만 입력칸 3종을 16px로 */
+@media (max-width: 720px) {
+  .seg-btn.active { background: var(--navy); color: var(--on-navy); box-shadow: none; }
+  body[data-page="themes"] .theme-pill.on { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
+  body[data-page="themes"] .theme-pill.on span { color: inherit; opacity: .85; }
+  .cs-add input, .pf-add input, .pay-form input, .pay-form select { font-size: 16px; }
+}
+
+/* V4-3 글씨가 색에 묻히는 곳 정리: ① 어두운 설정의 홈 큰 숫자(민트 글자)가 같은 민트 형광펜에 묻힘 → 형광펜을 옅게 ② 상세 '(전용 84)' 글자에 투명도 .8이 겹쳐 3.8:1 → 투명도 제거 ③ 밝은 설정에서 4.4:1이던 작은 링크 두 곳(확인하고 기록하기 ›, 역 이름 표시)을 4.5:1 이상으로 */
+@media (max-width: 720px) {
+  body[data-page="apt"] .mc-under .ar small { opacity: 1; }
+}
+@media (prefers-color-scheme: dark) and (max-width: 720px) {
+  .hcc-num .n { background: linear-gradient(transparent 62%, rgba(111, 209, 174, .22) 62%); }
+}
+@media (prefers-color-scheme: light) and (max-width: 720px) {
+  .pb-check b { color: #0f6a4f; }
+  .lm-dot.stn span { color: #1f64bd; }
 }

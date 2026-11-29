@@ -235,7 +235,14 @@
       gl.append(li);
     });
     sec.querySelector("[data-album-empty]").hidden = got.length > 0;
-    const net = sec.querySelector("[data-album-empty-net]"); if (net) net.hidden = got.length > 0;   // 모은 카드가 없을 때만 함께 보임
+    // 분홍 '인터넷이 불안정한가요?' 안내: 모은 카드가 없고 실제로 연결이 끊겨 있을 때만 보임(연결이 되는데도 늘 떠 있으면 고장처럼 읽힘). 연결이 바뀌면 바로 다시 판단
+    const net = sec.querySelector("[data-album-empty-net]");
+    if (net) {
+      net.dataset.n = String(got.length);
+      const showNet = () => { net.hidden = +net.dataset.n > 0 || navigator.onLine !== false; };
+      showNet();
+      if (!net.dataset.bound) { net.dataset.bound = "1"; addEventListener("online", showNet); addEventListener("offline", showNet); }
+    }
     // 안내 띠 + 내 카드 모아보기: 모은 카드가 있을 때만. 타일은 실제로 모은 카드 중 등급마다 지수가 가장 높은 한 장(최대 3등급), 값은 기존 그대로
     const note = document.querySelector("[data-album-note]"); if (note) note.hidden = !got.length;   // 시안(D5): 안내 띠는 구역 바로 위(구역 밖)에 있음
     const best = sec.querySelector("[data-album-best]");
