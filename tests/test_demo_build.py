@@ -1644,7 +1644,7 @@ def test_project_steps_do_not_force_order_or_claim_unrecorded_compare():
     css = (ROOT_DIR / "static" / "style.css").read_text(encoding="utf-8")
     s = js[js.index("const steps = ["):js.index("find(\"[data-pj-steps]\").replaceChildren")]
     assert 's: n < 2 ? "todo" : "free"' in s and "logs.length ? \"done\"" not in s.split("비교하고")[1].split("다녀와서")[0]
-    assert 's: !logs.length ? "todo" : went >= 2 ? "done" : "now"' in s       # 방문 기록만으로 3번째 단계가 정해짐(후보 수와 무관한 순서 강제 없음)
+    assert 's: !went ? "todo" : went >= 2 ? "done" : "now"' in s       # 실제 방문 기록 또는 도장(V6-1 통일 기준 wentSet)만으로 3번째 단계가 정해짐(후보 수와 무관한 순서 강제 없음)
     assert "순서는 상관없어요" in html and "pj-steps-note" in html and ".pj-step.free { border-style: dashed; }" in css
 
 

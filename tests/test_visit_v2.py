@@ -11,7 +11,9 @@ def _r(p):
 def test_project_top_shows_next_visit_order_and_progress_from_real_records():
     js, html = _r("static/projects.js"), _r("templates/projects.html")
     assert 'data-pj-nv' in html and "function nextVisit(n, logs, went)" in js
-    assert "DJVisitLog.list({ region: REGION, slug: s, projectId: current.id })" in js[js.index("function nextVisit"):js.index("function dragReorder")]
+    seg = js[js.index("function nextVisit"):js.index("function dragReorder")]
+    assert "const doneSet = wentSet(), visited = s => doneSet.has(s);" in seg      # 실제 방문 기록 또는 도장(V6-1 통일 기준)에서만 셈
+    assert "DJVisitLog.list({ region: REGION, projectId: current.id })" in js[js.index("function wentSet()"):js.index("function pickAndOpen")]
     assert "다녀온 단지 ${went}/${usable.length}곳" in js and "방문 예정일 없음" in js
     assert "후보를 모두 다녀왔어요" in js and "기록으로 다시 비교하기" in js
 

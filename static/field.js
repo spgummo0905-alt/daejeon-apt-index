@@ -423,7 +423,18 @@
     doneIc.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12.5l4 4 8-9"/></svg>';
     const doneT = el("b", "fm-done-t", ""), doneS = el("span", "fm-done-s", "이 기기에 저장됐어요."), doneL = el("span", "fm-done-l", "");
     const doneGo = el("a", "btn primary fm-done-go", "내 카드첩에서 보기"); doneGo.href = (window.DJ_ROOT || "") + "cards.html";
-    done.append(doneIc, doneT, doneS, doneL, doneGo);
+    const doneCards = el("a", "btn ghost fm-done-cards", "내 카드첩에서 보기"); doneCards.href = doneGo.href; doneCards.hidden = true;
+    // V6-1 큰 버튼은 다음 할 일로: 프로젝트 안에서 열었으면 그 후보 순서, 아니면 내 임장 코스 순서에서 아직 안 간 다음 단지 → 없으면 '다녀온 것 정리하기'. 카드첩은 작은 버튼으로 남김
+    const nextStep = () => DJ.data().then(d => {
+      const pid = window.DJWorkspaceEmbed?.projectId, proj = pid && window.DJProjects ? DJProjects.read(pid) : null;
+      const order = proj ? proj.slugs.filter(s => d.bySlug[s]) : DJ.courseStops(d).stops.map(c => c.s);
+      const nx = DJProjectFlow.nextUnvisited(order, slug, new Set(order.filter(s => (DJ.visit(s) || {}).d)));
+      const root = window.DJ_ROOT || "";
+      if (nx && d.bySlug[nx]) { doneGo.textContent = `다음: ${order.indexOf(nx) + 1}번 ${d.bySlug[nx].n} 현장 체크`; doneGo.href = DJ.href(d.bySlug[nx]) + "#field"; }
+      else { doneGo.textContent = "다녀온 것 정리하기"; doneGo.href = root + "projects.html"; }
+      doneCards.hidden = false;
+    }).catch(() => {});
+    done.append(doneIc, doneT, doneS, doneL, doneGo, doneCards);
     const showDone = () => {   // 다녀온 단지가 이 하나뿐이면 '첫 임장'. 같은 기기의 저장된 기록만 셈
       DJ.data().then(d => {
         const n = d.complexes.filter(c => (DJ.visit(c.s) || {}).d).length;
@@ -431,7 +442,7 @@
       }).catch(() => { doneT.textContent = "임장 기록이 남았어요"; });
       doneT.textContent = "임장 기록이 남았어요";
       doneL.textContent = name + " · " + v.d.slice(5).replace("-", ".") + " 방문 도장";
-      done.hidden = false;
+      done.hidden = false; nextStep();
       if (!DJ.calm) { done.classList.remove("in"); void done.offsetWidth; done.classList.add("in"); }
       done.scrollIntoView({ block: "nearest", behavior: DJ.calm ? "auto" : "smooth" });
     };
