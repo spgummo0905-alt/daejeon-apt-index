@@ -9,6 +9,9 @@ SW = (R / "static/sw.js").read_text(encoding="utf8")
 STORE = (R / "static/project-store.js").read_text(encoding="utf8")
 SYNC = (R / "static/sync.js").read_text(encoding="utf8")
 B = CSS[CSS.index("/* V6-3 내 표시"):]
+_n = B.find("\n/* ", 5)
+if _n > 0:
+    B = B[:_n]          # 뒤에 이어지는 다른 단계 블록은 읽지 않음
 
 def test_buttons_only_on_visited_cards_and_wording_is_plain_and_not_judging():
     assert "if (went1) wrap.append(pickRow(s, c.n));" in PJ

@@ -160,6 +160,12 @@
         const field = el("button", "btn ghost sm", "현장 체크"); field.type = "button";
         field.setAttribute("aria-label", c.n + " 현장 체크와 지난 기록");
         field.addEventListener("click", () => workspace.open("field", s)); wrap.append(field);
+        if (!current.archived) {   // V6-4 폰에서는 순서 이동·빼기를 '⋯' 한 곳으로 모음(데스크톱은 그대로 보임). 기능은 그대로, 펼치기만
+          const more = el("button", "btn ghost sm pj-more-b", "⋯"); more.type = "button";
+          more.setAttribute("aria-label", c.n + " 순서 바꾸기·빼기 열기"); more.setAttribute("aria-expanded", "false");
+          more.addEventListener("click", () => { const on = wrap.classList.toggle("pj-tools-open"); more.setAttribute("aria-expanded", on ? "true" : "false"); });
+          wrap.append(more);
+        }
         if (note.d || note.m) wrap.append(el("p", "pj-note", `${note.d ? note.d + " 방문 · " : ""}${note.m ? note.m.slice(0, 90) : "단지에 현장 기록이 있어요"}`));
       } else wrap.append(el("p", "muted", `현재 자료에 없는 후보 (${s}) · 기록은 유지됩니다.`));
       if (!current.archived && current.slugs.length > 1) {   // 방문 순서 바꾸기: 후보 목록 순서만 바꿈(후보·기록은 그대로)

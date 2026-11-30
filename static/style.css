@@ -6512,3 +6512,18 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 .pj-pick-hint[hidden] { display: none; }
 .pj-is-fold { opacity: .72; background: var(--chip); }
 @media (prefers-reduced-motion: reduce) { .pj-pick-btn { transition: none; } }
+
+/* V6-4 후보 카드 정리(폰): 순서 이동(≡ ↑ ↓)과 '빼기'는 '⋯'를 눌러야 보임(기능·저장은 그대로), 메모 줄은 한 줄. 데스크톱은 변화 없음 */
+.pj-more-b { display: none; }
+@media (max-width: 720px) {
+  .pj-candidate { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "chk main main" "chk state state" "pick pick pick" "btn btn more" "note note note" "mv mv mv" "rm rm rm"; column-gap: 10px; row-gap: 8px; }
+  .pj-candidate .pj-pick { grid-area: pick; margin-top: 2px; }
+  .pj-candidate > .pj-cand-state { justify-self: start; }
+  .pj-candidate > .pj-check { margin-bottom: 0; }
+  .pj-candidate > .btn.sm:not(.pj-more-b):not(.pj-remove) { grid-area: btn; justify-self: start; margin-top: 0 !important; }
+  .pj-candidate > .btn.pj-more-b { display: inline-flex; grid-area: more !important; margin-top: 0 !important; justify-self: end; width: 56px; min-width: 44px; min-height: 44px; margin-top: 0; justify-content: center; align-items: center; font-size: 20px; line-height: 1; }
+  .pj-candidate:not(.pj-tools-open) > .pj-mv, .pj-candidate:not(.pj-tools-open) > .pj-remove { display: none; }
+  .pj-candidate.pj-tools-open > .pj-mv { grid-area: mv; justify-self: start; margin-top: 0; }
+  .pj-candidate.pj-tools-open > .pj-remove { grid-area: rm; justify-self: end; min-height: 44px; font-size: 14px; }
+  .pj-candidate > .pj-note { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+}
