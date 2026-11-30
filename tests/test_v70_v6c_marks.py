@@ -14,7 +14,7 @@ if _n > 0:
     B = B[:_n]          # 뒤에 이어지는 다른 단계 블록은 읽지 않음
 
 def test_buttons_only_on_visited_cards_and_wording_is_plain_and_not_judging():
-    assert "if (went1) wrap.append(pickRow(s, c.n));" in PJ
+    assert "if (went1 || DJProjectPicks.get(current.id, s)) wrap.append(pickRow(s, c.n));" in PJ     # 다녀온 곳 + 이미 표시를 남긴 곳(되돌릴 길). 표시 없는 안 가 본 곳은 그대로
     assert 'LABEL = { like: "마음에 들어요", more: "더 볼래요", fold: "접어 둘게요" }' in PK
     text = PK + PJ[PJ.index("function pickRow("):PJ.index("const wrap_ =")] + HTML[HTML.index("data-pj-pick-hint"):HTML.index("data-pj-pick-hint") + 160]
     assert not re.search(r"탈락|유력|보류|추천|최고|꼭 |결정하세요|미정", text)

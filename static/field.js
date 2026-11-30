@@ -396,6 +396,7 @@
 
   // 방문을 마쳤다고 표시한 직후: 다음 단지(코스에 있으면)와 다녀온 뒤 정리로 가는 길을 알림에 붙입니다. 자동으로 이동하지 않아요.
   function nextAfterVisit() {
+    if (document.querySelector(".fm-done:not([hidden])")) return;   // V6-5 완료 카드가 이미 다음 할 일을 말하므로 같은 안내를 알림으로 또 띄우지 않음(서로 다른 단지를 가리킬 수도 있었음)
     const root = window.DJ_ROOT || "";
     DJ.data().then(d => {
       const { stops } = DJ.courseStops(d), k = stops.findIndex(x => x.s === slug), nx = k >= 0 ? stops[k + 1] : null;
@@ -434,7 +435,32 @@
       else { doneGo.textContent = "다녀온 것 정리하기"; doneGo.href = root + "projects.html"; }
       doneCards.hidden = false;
     }).catch(() => {});
-    done.append(doneIc, doneT, doneS, doneL, doneGo, doneCards);
+    // V6-5 내 표시 세 버튼: 프로젝트 안에서 열었고 이 단지가 그 후보일 때만(어느 프로젝트의 표시인지 알 수 있을 때). 안 눌러도 아무 일 없음. 같은 기록(pick:<프로젝트>)에 저장
+    const picks = (() => {
+      const pid = window.DJWorkspaceEmbed?.projectId, P = window.DJProjectPicks;
+      if (!pid || !P) return null;
+      const row = el("div", "fm-pick"), lab = el("span", "fm-pick-t", "내 표시"), btns = el("div", "fm-pick-b"), msg = el("p", "fm-pick-n"); msg.setAttribute("role", "status");
+      const inProject = () => { const pr = window.DJProjects ? DJProjects.read(pid) : null; return !!pr && pr.slugs.includes(slug); };
+      const paint = (saved) => {
+        const cur = P.get(pid, slug), at = P.when(pid, slug);
+        btns.querySelectorAll("button").forEach(b => { const on = b.dataset.state === cur; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+        msg.textContent = cur && saved ? `저장됨 · ${new Date(at).getMonth() + 1}.${new Date(at).getDate()}` : "";
+      };
+      P.STATES.forEach(st => {
+        const b = el("button", "fm-pick-btn", P.LABEL[st]); b.type = "button"; b.dataset.state = st; b.setAttribute("aria-label", `${name} ${P.LABEL[st]}`);
+        b.addEventListener("click", () => {
+          const next = P.get(pid, slug) === st ? "" : st;
+          if (!P.set(pid, slug, next)) { paint(false); msg.textContent = "저장하지 못했어요. 다시 눌러 주세요."; return; }   // 저장 확인 전에는 채우지 않음
+          paint(true);
+        });
+        btns.append(b);
+      });
+      row.append(lab, btns, msg);
+      return { row, show() { row.hidden = !inProject(); paint(false); } };
+    })();
+    done.append(doneIc, doneT, doneS, doneL, doneGo);
+    if (picks) done.append(picks.row);
+    done.append(doneCards);
     const showDone = () => {   // 다녀온 단지가 이 하나뿐이면 '첫 임장'. 같은 기기의 저장된 기록만 셈
       DJ.data().then(d => {
         const n = d.complexes.filter(c => (DJ.visit(c.s) || {}).d).length;
@@ -442,7 +468,7 @@
       }).catch(() => { doneT.textContent = "임장 기록이 남았어요"; });
       doneT.textContent = "임장 기록이 남았어요";
       doneL.textContent = name + " · " + v.d.slice(5).replace("-", ".") + " 방문 도장";
-      done.hidden = false; nextStep();
+      done.hidden = false; nextStep(); if (picks) picks.show();
       if (!DJ.calm) { done.classList.remove("in"); void done.offsetWidth; done.classList.add("in"); }
       done.scrollIntoView({ block: "nearest", behavior: DJ.calm ? "auto" : "smooth" });
     };

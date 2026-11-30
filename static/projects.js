@@ -154,7 +154,7 @@
         const stampD = DJ.visit(s).d, went1 = logs.length || stampD;   // 도장만 찍은 단지도 다녀온 것으로 셈(V6-1)
         const state = el("span", "pj-cand-state" + (went1 ? " done" : ""), logs.length ? `다녀옴 · ${logs[0].date}` : stampD ? `다녀옴 · ${stampD}` : "아직 안 가봄");
         wrap.append(select, main, state);
-        if (went1) wrap.append(pickRow(s, c.n));   // 다녀온 곳에만 '내 표시' 세 버튼(V6-3). 안 가 본 곳 카드는 그대로
+        if (went1 || DJProjectPicks.get(current.id, s)) wrap.append(pickRow(s, c.n));   // 다녀온 곳과, 이미 표시를 남긴 곳(다녀왔어요를 꺼도 되돌릴 길을 남김). 표시 없는 안 가 본 곳 카드는 그대로
         if (DJProjectPicks.get(current.id, s) === "fold") wrap.classList.add("pj-is-fold");
         const note = DJ.visit(s);
         const field = el("button", "btn ghost sm", "현장 체크"); field.type = "button";

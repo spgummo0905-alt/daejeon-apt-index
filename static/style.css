@@ -6527,3 +6527,15 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   .pj-candidate.pj-tools-open > .pj-remove { grid-area: rm; justify-self: end; min-height: 44px; font-size: 14px; }
   .pj-candidate > .pj-note { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 }
+
+/* V6-5 현장 완료 카드의 내 표시: 큰 버튼 아래 얇은 줄 뒤에 조용히. 안 눌러도 아무 일 없음(건너뛰기·나중에 같은 버튼 없음) */
+.fm-pick { width: 100%; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 6px; text-align: left; }
+.fm-pick[hidden] { display: none; }
+.fm-pick-t { font-size: 14px; font-weight: 700; color: var(--muted); }
+.fm-pick-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fm-pick-btn { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; word-break: keep-all; min-height: 52px; padding: 6px 6px; font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--text); background: transparent; border: 1.5px solid color-mix(in srgb, var(--text) 30%, transparent); border-radius: 14px; }
+.fm-pick-btn.on { background: var(--navy); border-color: var(--navy); color: var(--on-navy); padding-left: 22px; }
+.fm-pick-btn.on::before { content: "✓"; position: absolute; left: 7px; top: 3px; font-size: 14px; line-height: 1; }
+.fm-pick-n { margin: 0; min-height: 0; font-size: 14px; color: var(--muted); }
+.fm-pick-n:empty { display: none; }
+
