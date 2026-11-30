@@ -7,6 +7,9 @@ PJ = (R / "static/projects.js").read_text(encoding="utf8")
 APT = (R / "templates/apt.html").read_text(encoding="utf8")
 CSS = (R / "static/style.css").read_text(encoding="utf8")
 B = CSS[CSS.index("/* V6-5 현장 완료 카드"):]
+_n = B.find("\n/* ", 5)
+if _n > 0:
+    B = B[:_n]          # 뒤에 이어지는 다른 단계 블록은 읽지 않음
 SEG = F[F.index("// V6-5 내 표시 세 버튼"):F.index("const showDone = () => {")]
 
 def test_done_card_shows_pick_row_only_inside_a_project_that_contains_this_complex():

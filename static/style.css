@@ -6539,3 +6539,11 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 .fm-pick-n { margin: 0; min-height: 0; font-size: 14px; color: var(--muted); }
 .fm-pick-n:empty { display: none; }
 
+/* V7-2 화면 넘어갈 때 부드러운 겹침(폰·모션 줄이기가 아닐 때만): 같은 사이트 안의 이동에서 이전 화면이 120ms 동안 새 화면으로 스르륵 바뀜.
+   이동·주소·뒤로가기는 그대로이고(브라우저 기본 동작), 지원하지 않는 브라우저는 지금과 같음. 좌우 밀기·크기 변화는 쓰지 않음 */
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) { animation-duration: 120ms; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; animation-timing-function: var(--ease-out, ease-out); }
+}
+
