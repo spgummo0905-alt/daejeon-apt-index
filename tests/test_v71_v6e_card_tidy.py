@@ -4,6 +4,9 @@ R = pathlib.Path(__file__).resolve().parent.parent
 PJ = (R / "static/projects.js").read_text(encoding="utf8")
 CSS = (R / "static/style.css").read_text(encoding="utf8")
 B = CSS[CSS.index("/* V6-4 후보 카드 정리"):]
+_n = B.find("\n/* ", 5)
+if _n > 0:
+    B = B[:_n]          # 뒤에 이어지는 다른 단계 블록은 읽지 않음
 DESK = B[:B.index("@media (max-width: 720px)")]
 PHONE = B[B.index("@media (max-width: 720px)"):]
 
