@@ -27,7 +27,7 @@ def test_folded_card_stays_visible_dimmed_with_text_and_restore_path():
     assert "접어 뒀어요 · 기록과 사진은 그대로 있어요. 다시 누르면 돌아와요." in PJ
     assert ".pj-is-fold { opacity: .72; background: var(--chip); }" in B
     assert "display: none" not in B.replace(".pj-pick-n:empty { display: none; }", "").replace(".pj-pick-hint[hidden] { display: none; }", "")   # 접어 둔 후보를 숨기는 규칙 없음
-    assert ".pj-pick-btn.on::before { content: \"✓ \"; }" in B                                       # 색 말고 글자(✓)로도 구분
+    assert '.pj-pick-btn.on::before { content: "✓"; position: absolute;' in B and "word-break: keep-all" in B      # ✓는 글자 흐름 밖(높이가 안 변함)                                       # 색 말고 글자(✓)로도 구분
 
 def test_first_hint_only_when_visited_and_no_mark_ever_and_hidden_after_first_mark():
     assert "hint.hidden = !(ws.size && !DJProjectPicks.any() && !current.archived);" in PJ
@@ -39,7 +39,7 @@ def test_summary_only_counts_and_added_to_candidates_fold():
     assert "마음에 든 곳 ${g.like.length}" in PK and "접어 둔 곳 ${g.fold.length}" in PK and "더 볼 곳 ${g.more.length}" in PK
 
 def test_size_font_motion_rules():
-    assert "min-height: 48px" in B and "font-size: 14px" in B
+    assert "min-height: 52px" in B and "font-size: 14px" in B
     assert not re.search(r"font-size:\s*1[01]px|font-size:\s*\d(px)", B)
     assert set(re.findall(r"\d+ms", B)) == {"120ms"}
     assert "@media (prefers-reduced-motion: reduce) { .pj-pick-btn { transition: none; } }" in B

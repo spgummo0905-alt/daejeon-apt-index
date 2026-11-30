@@ -6500,12 +6500,12 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 }
 
 /* V6-3 내 표시(다녀온 후보 카드): 글자 버튼 세 개, 저장 확인 뒤에만 채워짐. 접어 둔 곳은 사라지지 않고 흐리게 남음(색이 아니라 글자로도 구분) */
-.pj-pick { grid-column: 1 / -1; margin-top: 10px; }
-.pj-pick-t { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.pj-pick { grid-column: 1 / -1; margin-top: 8px; }
+.pj-pick-t { display: block; margin-bottom: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .pj-pick-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.pj-pick-btn { min-height: 48px; padding: 6px 4px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; }
-.pj-pick-btn.on { background: var(--navy); border-color: var(--navy); color: var(--on-navy); }
-.pj-pick-btn.on::before { content: "✓ "; }
+.pj-pick-btn { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; word-break: keep-all; min-height: 52px; padding: 6px 6px; border: 1.5px solid var(--border); border-radius: 14px; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; line-height: 1.2; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; }
+.pj-pick-btn.on { background: var(--navy); border-color: var(--navy); color: var(--on-navy); padding-left: 22px; }
+.pj-pick-btn.on::before { content: "✓"; position: absolute; left: 7px; top: 3px; font-size: 14px; line-height: 1; }
 .pj-pick-n { min-height: 0; margin: 6px 0 0; font-size: 14px; color: var(--muted); }
 .pj-pick-n:empty { display: none; }
 .pj-pick-hint { margin: 0 0 10px; padding: 10px 14px; border-radius: 14px; background: var(--chip); font-size: 14px; line-height: 1.45; color: var(--text-2); }
