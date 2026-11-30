@@ -27,6 +27,22 @@
   } else addEventListener("resize", publish);
   addEventListener("load", publish);
 
+  // V7-1 하단 탭을 누른 순간 그 탭의 색부터 켭니다(다음 화면이 오기 전 빈 시간에 '눌렸다'가 보이게). 보이는 색만 바꾸고 화면 읽어주기용 '현재 위치'(aria-current)는 건드리지 않습니다.
+  // 뒤로가기로 이 화면에 돌아오면(pageshow) 원래대로 되돌리고, 새 탭·옆 창으로 여는 누름(Ctrl·Cmd·Shift·가운데 버튼)은 무시합니다.
+  const tabbar = document.querySelector(".tabbar");
+  if (tabbar) {
+    let was = null, undo = 0;
+    const restore = () => { clearTimeout(undo); if (!was) return; tabbar.querySelectorAll("a.on").forEach(x => x.classList.remove("on")); was.forEach(x => x.classList.add("on")); was = null; };
+    tabbar.addEventListener("click", e => {
+      const a = e.target.closest("a[data-tab]");
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === "_blank" || a.classList.contains("on")) return;
+      was = Array.from(tabbar.querySelectorAll("a.on"));
+      tabbar.querySelectorAll("a.on").forEach(x => x.classList.remove("on")); a.classList.add("on");
+      undo = setTimeout(restore, 10000);   // 망이 끊겨 이동하지 못했을 때를 위한 안전장치
+    });
+    addEventListener("pageshow", e => { if (e.persisted) restore(); });
+  }
+
   // 취소할 수 있는 알림: 담기·저장 직후 3.5초 동안 '취소'. onUndo 는 원래 상태로 되돌리는 함수(호출하는 쪽이 책임)
   DJ.toastUndo = function (title, body, onUndo) {
     document.querySelectorAll(".toast.has-act").forEach(t => t.remove());   // 취소 알림은 한 번에 하나만 (연달아 담아도 쌓여 화면을 가리지 않게)
