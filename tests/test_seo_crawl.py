@@ -136,7 +136,7 @@ def test_prefetch_and_old_link_stubs_do_not_make_html_addresses(demo):
         page = (demo / rel).read_text(encoding="utf-8")
         rules = page.split('<script type="speculationrules">')[1].split("</script>")[0]
         assert ".html" not in rules, rel
-        assert '"eagerness": "moderate"'.replace(" ", "") in rules.replace(" ", "")
+        assert '"eagerness": "immediate"'.replace(" ", "") in rules.replace(" ", "")      # V7-1: 탭 5곳을 손가락 올리기 전에 미리 받음
     stub = (demo / "apt" / "DEMO-0001.html").read_text(encoding="utf-8")
     assert 'location.replace("/daejeon/apt/DEMO-0001"' in stub
     assert 'content="0;url=/daejeon/apt/DEMO-0001"' in stub

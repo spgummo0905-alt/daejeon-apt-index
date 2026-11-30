@@ -44,10 +44,10 @@
 <link rel="apple-touch-icon" href="{{ root }}static/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1f1a" media="(prefers-color-scheme: dark)">
-{# 하단 탭 4곳은 눌러 보기 전에 미리 받아 둠(받기만 하고 실행은 안 함). 지원 안 하는 브라우저는 그냥 무시
+{# 하단 탭 5곳(홈·찾기·비교·임장·MY)은 눌러 보기 전에 미리 받아 둠(받기만 하고 실행은 안 함). V7-1: 예전엔 '비교'가 빠져 있었고 손가락을 올린 뒤에야 시작(moderate)해 폰 터치에선 거의 안 먹었음. 지원 안 하는 브라우저·절전·데이터 절약 모드는 그냥 무시
    주소는 canonical 과 같이 .html 없이 적습니다. .html 로 미리 받으면 검색 로봇이 그 주소까지 크롤해 같은 화면을
    두 주소로 모으게 됩니다(서치콘솔 '리디렉션이 포함된 페이지'). #}
-<script type="speculationrules">{"prefetch":[{"urls":["{{ root or './' }}","{{ root }}finder","{{ root }}projects","{{ root }}rank","{{ root }}my"],"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"urls":["{{ root or './' }}","{{ root }}finder","{{ root }}compare","{{ root }}projects","{{ root }}my"],"eagerness":"immediate"}]}</script>
 <meta name="apple-mobile-web-app-title" content="집감">
 {# 글꼴은 외부(CDN) 조각 14개 대신 우리 파일 두 개: 쓰는 글자(A)는 바로, 나머지 흔한 한글(B)은 필요할 때만 (scripts/build_font.py) #}
 <link rel="preload" as="font" type="font/woff2" href="{{ root }}static/fonts/pv-a.woff2" crossorigin>
