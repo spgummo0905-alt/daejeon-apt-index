@@ -18,8 +18,8 @@ def test_one_visited_rule_used_everywhere_in_projects():
 def test_done_card_big_button_is_next_step_and_cards_page_is_secondary():
     assert "다음: ${order.indexOf(nx) + 1}번 ${d.bySlug[nx].n} 현장 체크" in FD
     assert 'doneGo.textContent = "다녀온 것 정리하기"' in FD
-    assert 'const doneCards = el("a", "btn ghost fm-done-cards", "내 카드첩에서 보기")' in FD and "done.append(doneIc, doneT, doneS, doneL, doneGo, doneCards);" in FD
-    assert "showDone = () =>" in FD and "done.hidden = false; nextStep();" in FD
+    assert 'const doneCards = el("a", "btn ghost fm-done-cards", "내 카드첩에서 보기")' in FD and "done.append(doneIc, doneT, doneS, doneL, doneGo);" in FD and "done.append(doneCards);" in FD
+    assert "showDone = () =>" in FD and "done.hidden = false; nextStep();" in FD     # 뒤에 V6-5 표시 줄 보임 처리가 이어짐(test_v72가 순서를 지킴)
     assert "window.DJWorkspaceEmbed?.projectId" in FD                    # 프로젝트 안에서 열면 그 후보 순서를 따름
 
 def test_field_page_loads_project_flow_before_field_js():
