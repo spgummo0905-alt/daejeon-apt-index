@@ -49,11 +49,24 @@
         paint(true);
         wrap_(row).classList.toggle("pj-is-fold", next === "fold");
         const hint = find("[data-pj-pick-hint]"); if (hint) hint.hidden = true;
-        dash();
+        render();   // 정한 집 줄·맨 위 한 줄까지 한 번에 맞춤(저장은 위에서 이미 확인됨)
       });
       btns.append(b);
     });
-    row.append(lab, btns, note); paint(false); return row;
+    // V7-6 이 집으로 정했어요: 마음에 든 곳 카드 안의 작은 글자 한 줄(큰 버튼에는 올리지 않음). 이유는 묻지 않고, 앱이 대신 정하지 않음
+    const decideRow = el("div", "pj-decide");
+    const dpaint = () => {
+      const cur = DJProjectPicks.get(current.id, slug), d = DJProjectPicks.decided(current.id);
+      decideRow.replaceChildren(); decideRow.hidden = cur !== "like" && d !== slug;
+      if (d === slug) { const at = new Date(DJProjectPicks.decidedAt(current.id)); decideRow.append(el("span", "pj-stamp", `정한 집 · ${at.getMonth() + 1}.${at.getDate()}`)); }
+      else if (cur === "like") {
+        const b = el("button", "pj-decide-b", "이 집으로 정했어요"); b.type = "button"; b.setAttribute("aria-label", `${name} 이 집으로 정했어요`);
+        b.addEventListener("click", () => { if (!DJProjectPicks.decide(current.id, slug)) { note.textContent = "저장하지 못했어요. 다시 눌러 주세요."; return; } render(); });   // 저장 확인 뒤에만 도장
+        decideRow.append(b);
+      }
+    };
+    dpaint();
+    row.append(lab, btns, note, decideRow); paint(false); return row;
   }
   const wrap_ = row => row.closest(".pj-candidate") || row;
   // 담아 둔 곳(관심 단지 + 임장 코스) 중 이 프로젝트에 없는 것
@@ -280,9 +293,10 @@
   }
   // 다녀온 단지: 날짜별 방문 기록 또는 현장 모드 도장(화면마다 세는 기준이 달랐던 것을 하나로, 저장은 그대로)
   function wentSet() { return DJProjectFlow.visited(current.slugs.filter(s => D.bySlug[s]), DJVisitLog.list({ region: REGION, projectId: current.id }), s => DJ.visit(s).d); }
-  function pickAndOpen(kind) {
+  function pickAndOpen(kind, only) {
     const went = wentSet();
     let list = current.slugs.filter(s => D.bySlug[s]).sort((a, b) => went.has(b) - went.has(a));
+    if (only) list = list.filter(s => DJProjectPicks.get(current.id, s) === only);   // V7-6 꼬리 규칙: 내가 표시한 곳만
     if (kind === "course") list = list.filter(s => Number.isFinite(D.bySlug[s].la) && Number.isFinite(D.bySlug[s].ln));
     picked.clear(); list.slice(0, kind === "course" ? 8 : 4).forEach(s => picked.add(s));
     render(); workspace.open(kind);
@@ -379,8 +393,10 @@
     if (current.archived) return;
     const btns = [], go = (label, fn, primary) => { const b = el("button", "btn sm" + (primary ? " primary" : ""), label); b.type = "button"; b.addEventListener("click", fn); btns.push(b); };
     const usable = current.slugs.filter(s => D.bySlug[s]), names = Object.fromEntries(usable.map(s => [s, D.bySlug[s].n]));
-    const st = DJProjectFlow.nextStep({ n, went, saved: savedPlaces().length, order: usable, done: wentSet(), names, planned: current.planned, today: DJ.today() });
+    const gp = DJProjectPicks.grouped(current.id, usable);
+    const st = DJProjectFlow.nextStep({ n, went, saved: savedPlaces().length, order: usable, done: wentSet(), names, planned: current.planned, today: DJ.today(), picks: { like: gp.like.length, more: gp.more.length, fold: gp.fold.length } });
     const act = { import: importSaved, find: openDiscover, order: () => pickAndOpen("compare"), field: () => workspace.open("field", st.slug),
+      cmpLike: () => pickAndOpen("compare", "like"), cmpMore: () => pickAndOpen("compare", "more"), findMore: openDiscover, report: () => { report(); },
       organize: () => { const d = find("[data-pj-summary]"); if (!d.hidden) { const f = d.closest("details"); if (f) f.open = true; d.scrollIntoView({ behavior: DJ.calm ? "auto" : "smooth", block: "start" }); } else pickAndOpen("compare"); } };
     go(st.label, act[st.id], true);
     if (st.id === "order") go("임장 코스 만들기", () => pickAndOpen("course"));
@@ -391,6 +407,17 @@
   }
   // V6-2 한 줄 현황과 접힌 줄의 요약(모두 실제 기록에서 센 사실만, 판단 없음)
   function foldLine(n, went, logs) {
+    const dec = find("[data-pj-decided]");
+    if (dec) {   // V7-6 정한 집이 있을 때만 맨 위 한 줄(꽃가루 없음). '바꾸기'로 풀 수 있음
+      const d = DJProjectPicks.decided(current.id), c = d && D.bySlug[d];
+      dec.hidden = !c || current.archived; dec.replaceChildren();
+      if (c) {
+        const at = new Date(DJProjectPicks.decidedAt(current.id));
+        const ch = el("button", "pj-decided-b", "바꾸기"); ch.type = "button"; ch.setAttribute("aria-label", "정한 집 바꾸기(풀기)");
+        ch.addEventListener("click", () => { if (DJProjectPicks.decide(current.id, "")) render(); });
+        dec.append(el("span", "pj-decided-t", `정한 집: ${c.n} · ${at.getMonth() + 1}.${at.getDate()}`), ch);
+      }
+    }
     const line = find("[data-pj-line]"); line.hidden = current.archived || !n;
     line.textContent = DJProjectFlow.statusLine(n, went, current.planned, niceDate);
     const put = (k, t) => { const e = find(`[data-pj-fold-s="${k}"]`); if (e) e.textContent = t; };

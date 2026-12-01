@@ -59,6 +59,12 @@
       ? { ...field(nx), msg: "오늘이 방문 예정일이에요." }
       : { id: "order", label: "가 볼 순서 정하기", msg: "후보가 모였어요. 비교하고 가 볼 순서를 정해 보세요." };
     if (nx) return { ...field(nx), msg: `${went}곳 다녀왔어요. 이어서 볼 단지가 있어요.` };
+    // V7-6 꼬리 규칙: 전부 다녀왔고 내 표시가 있을 때만 큰 버튼이 바뀜(표시가 없으면 아래 '정리하기' 그대로). 앱이 고르지 않고 사용자가 표시한 것만 이어 줌
+    const pk = s.picks || {}, like = pk.like | 0, more = pk.more | 0, fold = pk.fold | 0;
+    if (like >= 2) return { id: "cmpLike", label: `마음에 든 ${like}곳 나란히 보기`, msg: "후보를 모두 다녀왔어요. 마음에 든 곳끼리 견줘 볼 수 있어요." };
+    if (like === 1) return { id: "report", label: "한 장으로 정리하기", msg: "후보를 모두 다녀왔어요. 기록을 한 장으로 모아 볼 수 있어요." };
+    if (more >= 2) return { id: "cmpMore", label: `더 볼 ${more}곳 나란히 보기`, msg: "후보를 모두 다녀왔어요. 더 보려던 곳끼리 견줘 볼 수 있어요." };
+    if (order.length && fold === order.length) return { id: "findMore", label: "후보 더 찾기", msg: "담아 둔 후보를 모두 접어 두었어요. 새로 찾아 볼 수 있어요." };
     return { id: "organize", label: `다녀온 ${went}곳 정리하기`, msg: "후보를 모두 다녀왔어요. 기록을 모아 볼 수 있어요." };
   }
   // 맨 위 한 줄 현황: 있는 값만 이어 붙임(예정일이 없으면 그 칸은 없음)

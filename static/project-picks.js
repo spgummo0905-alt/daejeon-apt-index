@@ -7,8 +7,9 @@
   const idOK = id => typeof id === "string" && /^[a-z0-9-]{1,64}$/.test(id);
   const slugOK = s => typeof s === "string" && /^[\w.-]{1,80}$/.test(s);
   const markOK = m => m && typeof m === "object" && (m.s === "" || STATES.includes(m.s)) && Number.isFinite(m.t) && m.t > 0;
+  const decOK = d => d === undefined || (d && typeof d === "object" && (d.s === "" || slugOK(d.s)) && Number.isFinite(d.t) && d.t > 0);   // V7-6 정한 집(없어도 됨)
   const valid = v => v && typeof v === "object" && !Array.isArray(v) && v.version === 1 && idOK(v.id) && v.marks && typeof v.marks === "object" && !Array.isArray(v.marks)
-    && Object.keys(v.marks).length <= MAX && Object.entries(v.marks).every(([k, m]) => slugOK(k) && markOK(m));
+    && Object.keys(v.marks).length <= MAX && Object.entries(v.marks).every(([k, m]) => slugOK(k) && markOK(m)) && decOK(v.decided);
   function read(pid) { if (!idOK(pid)) return null; const v = DJ.load(PREFIX + pid, null); return valid(v) ? v : null; }
   function marks(pid) { const v = read(pid); return v ? v.marks : {}; }
   const get = (pid, slug) => { const m = marks(pid)[slug]; return m && STATES.includes(m.s) ? m.s : ""; };
@@ -20,7 +21,20 @@
     if (!cur.marks[slug] && state === "") return true;              // 한 번도 안 누른 단지를 '풀기'해도 기록을 만들지 않음
     if (!cur.marks[slug] && Object.keys(cur.marks).length >= MAX) return false;
     const t = Math.max(Date.now(), ((cur.marks[slug] || {}).t || 0) + 1);
-    return !!DJ.save(PREFIX + pid, { version: 1, id: pid, marks: { ...cur.marks, [slug]: { s: state, t } } });
+    const next = { version: 1, id: pid, marks: { ...cur.marks, [slug]: { s: state, t } } };
+    if (cur.decided) next.decided = (cur.decided.s === slug && state !== "like") ? { s: "", t } : cur.decided;   // 정한 집의 표시를 '마음에 들어요'에서 바꾸면 정한 것도 함께 풀림(시각 남김). 다른 집 표시를 바꿔도 정한 집은 그대로
+    return !!DJ.save(PREFIX + pid, next);
+  }
+  // V7-6 정한 집: 프로젝트마다 한 곳. 마음에 든 곳(like)으로 표시된 단지만 정할 수 있고, 풀기("")도 시각과 함께 남김. 앱은 대신 정하지 않음.
+  const decided = pid => { const v = read(pid); return v && v.decided && v.decided.s ? v.decided.s : ""; };
+  const decidedAt = pid => { const v = read(pid); return v && v.decided && v.decided.s ? v.decided.t : 0; };
+  function decide(pid, slug) {
+    if (!idOK(pid) || !(slug === "" || slugOK(slug))) return false;
+    const cur = read(pid) || { version: 1, id: pid, marks: {} };
+    if (slug && (cur.marks[slug] || {}).s !== "like") return false;     // 마음에 든 곳만
+    if (!slug && !cur.decided) return true;                            // 정한 적 없는데 풀기: 기록을 만들지 않음
+    const t = Math.max(Date.now(), ((cur.decided || {}).t || 0) + 1);
+    return !!DJ.save(PREFIX + pid, { ...cur, version: 1, id: pid, decided: { s: slug, t } });
   }
   // 후보 목록(slugs)에 있는 것만 상태별로 모음
   function grouped(pid, slugs) {
@@ -33,5 +47,5 @@
   }
   // 이 기기에 표시를 한 번이라도 남긴 적이 있는지(첫 안내를 한 번만 보이게)
   const any = () => DJ.records.keys().some(k => k.startsWith(PREFIX));
-  window.DJProjectPicks = { read, marks, get, when, set, grouped, summary, any, valid, STATES, LABEL };
+  window.DJProjectPicks = { read, marks, get, when, set, grouped, summary, any, valid, decided, decidedAt, decide, STATES, LABEL };
 })();

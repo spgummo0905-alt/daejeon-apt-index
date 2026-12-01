@@ -48,7 +48,12 @@
       const x = ma[k], y = mb[k];
       marks[k] = !x ? y : !y ? x : tm(x) !== tm(y) ? (tm(x) > tm(y) ? x : y) : (String(x.s || "") >= String(y.s || "") ? x : y);
     }
-    return { version: 1, id: (ok(a) && a.id) || (ok(b) && b.id) || "", marks };
+    // V7-6 정한 집(decided: { s: 단지 또는 "", t }): 더 늦게 바꾼 쪽이 이김. 푼 것("")도 시각과 함께 남아 옛 결정이 되살아나지 않음. 칸이 없는 옛 기록은 그대로
+    const dd = v => (ok(v) && v.decided && typeof v.decided === "object" && Number.isFinite(v.decided.t) ? v.decided : null);
+    const da = dd(a), db = dd(b), dec = !da ? db : !db ? da : da.t !== db.t ? (da.t > db.t ? da : db) : (String(da.s || "") >= String(db.s || "") ? da : db);
+    const out = { version: 1, id: (ok(a) && a.id) || (ok(b) && b.id) || "", marks };
+    if (dec) out.decided = dec;
+    return out;
   };
   const R = window.DJRecords = {
     mergeVisit, mergePicks,
