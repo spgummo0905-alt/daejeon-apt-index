@@ -229,6 +229,7 @@
   }
 
   function render(d) {
+    document.documentElement.classList.remove("cmp-wait");   // V7-9 미리 잡아 둔 결과 자리는 첫 그림에서 거둠
     if (picked.length >= 2 && DJ.act) DJ.act("cmp");   // 임장 배지 '나란히 비교'
     const box = document.getElementById("picked");
     box.replaceChildren();

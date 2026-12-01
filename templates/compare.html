@@ -3,6 +3,8 @@
 {% block og_image %}static/og/compare.jpg{% endblock %}
 {% block description %}{{ region }} 아파트를 최대 4곳까지 가격과 입지, 수익률, 전세가율, 학군을 같은 기준으로 나란히 비교합니다.{% endblock %}
 {% block body %}
+{# V7-9 주소에 단지가 2곳 이상 있으면 결과가 올 것이 확실하므로, 자료가 오기 전부터 '비교 준비' 모양(입력 구역 줄임)과 결과 자리를 미리 잡음. compare.js 가 첫 그림 뒤 정확한 값으로 맞춤 #}
+<script>try{var q=new URLSearchParams(location.search),r=(q.get("s")||[q.get("a"),q.get("b")].filter(Boolean).join(",")).split(",").filter(Boolean),u=r.filter(function(s,i){return r.indexOf(s)===i}).slice(0,4);if(u.length>=2){document.body.classList.add("cmp-ready");document.documentElement.classList.add("cmp-wait");setTimeout(function(){document.documentElement.classList.remove("cmp-wait")},8000)}}catch(e){}</script>
 {% set seg_cur = 'compare' %}{% include "_seg_pj.html" %}
 <section class="page-hero lean">
   <p class="eyebrow">단지 비교</p>

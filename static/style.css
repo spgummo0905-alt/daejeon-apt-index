@@ -6593,3 +6593,11 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 /* V7-8 지도 라벨(지하철역)의 글자색: 라벨 바탕은 어느 설정에서나 흰색인데, 어두운 설정에서만 점 색(#2a78d6, 대비 4.41)이 그대로 글자에 쓰이고 있었음. 밝은 설정에서 쓰던 진한 파랑(#1f64bd, 대비 5.9)을 모든 설정에 적용 */
 .lm-dot.stn span { color: #1f64bd; }
 
+
+
+/* V7-9 비교·MY 첫 화면 밀림 줄이기: 비교는 주소에 단지가 2곳 이상이면 결과가 올 자리(화면 한 장 이상)를 미리 잡아 푸터가 중간에서 아래로 튀지 않게 함(폰 전용), MY는 첫 방문이면 숫자 세 칸을 처음부터 접어 둠(.my-stats.none 은 기존 규칙) */
+@media (max-width: 719px) {
+  .cmp-wait .vs-result { min-height: 130vh; }
+  .cmp-wait .vs-result > p.muted { visibility: hidden; }   /* 자료가 오기 전에 '2곳 이상 선택해 주세요'가 잘못 보이지 않게(자리는 그대로) */
+}
+
