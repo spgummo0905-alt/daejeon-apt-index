@@ -6572,3 +6572,14 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 .cmp-mark { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .cmp-mark:empty { display: none; }
 
+/* V7-6 이 집으로 정했어요: 마음에 든 카드 안의 작은 글자 줄, 정한 뒤에는 날짜 알약 + 맨 위 한 줄(정한 집 · 날짜 · 바꾸기). 꽃가루·박수 없음, 이유는 묻지 않음 */
+.pj-decide { margin-top: 6px; }
+.pj-decide[hidden] { display: none; }
+.pj-decide-b { min-height: 44px; padding: 0 2px; font-size: 15px; font-weight: 800; color: var(--accent); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.pj-stamp { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 2px solid var(--navy); border-radius: 999px; font-size: 14px; font-weight: 800; color: var(--navy); }
+.pj-decided { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 4px 6px 4px 14px; border-radius: 14px; background: var(--navy); color: var(--on-navy); }
+.pj-decided[hidden] { display: none; }
+.pj-decided-t { font-size: 15px; font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+.pj-decided-b { flex: none; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 800; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+@media (max-width: 720px) { .pj-editor > .pj-decided { order: 2; } }
+
