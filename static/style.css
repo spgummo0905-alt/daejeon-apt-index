@@ -6590,3 +6590,6 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   .sv-nav, .sv-quick-dock { bottom: var(--dock-bottom); }
 }
 
+/* V7-8 지도 라벨(지하철역)의 글자색: 라벨 바탕은 어느 설정에서나 흰색인데, 어두운 설정에서만 점 색(#2a78d6, 대비 4.41)이 그대로 글자에 쓰이고 있었음. 밝은 설정에서 쓰던 진한 파랑(#1f64bd, 대비 5.9)을 모든 설정에 적용 */
+.lm-dot.stn span { color: #1f64bd; }
+
