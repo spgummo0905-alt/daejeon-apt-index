@@ -52,7 +52,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy_retry.outputs.page_url || steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -283,6 +283,11 @@ jobs:
         with:
           path: site
       - id: deploy
+        continue-on-error: true       # 올리기 단계는 GitHub 쪽 간헐 오류('Found 0 artifact(s)')로 실패하는 일이 있어 한 번 더 시도합니다
+        uses: actions/deploy-pages@v4
+      - name: 배포 다시 시도 (첫 시도가 실패했을 때만)
+        id: deploy_retry
+        if: ${{ steps.deploy.outcome == 'failure' }}
         uses: actions/deploy-pages@v4
       # 카카오 로그인 저장소(Supabase 무료)는 7일 동안 아무 요청이 없으면 잠듭니다. 배포 때마다 한 번 깨워 둡니다.
       - name: 기록 보관함 깨우기
@@ -295,7 +300,7 @@ jobs:
       # 관심 단지 새 소식 알림: 배포가 끝난 뒤 알림을 켠 회원에게 새 거래·시세 변화를 보냅니다 (scripts/push_send.py).
       # Secrets 에 SUPABASE_SECRET_KEY 가 없거나 알림 표가 아직 없으면 건너뜁니다. 실패해도 배포에는 영향이 없습니다.
       - name: 관심 단지 새 소식 알림
-        if: ${{ steps.deploy.outcome == 'success' }}
+        if: ${{ steps.deploy.outcome == 'success' || steps.deploy_retry.outcome == 'success' }}
         continue-on-error: true
         timeout-minutes: 10
         env:
