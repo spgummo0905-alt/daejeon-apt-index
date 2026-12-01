@@ -20,6 +20,8 @@
   <div><dt>임장 코스</dt><dd data-ms="course">-</dd></div>
   <div><dt>다녀온 집</dt><dd data-ms="visits">-</dd></div>
 </dl>
+{# V7-9 저장된 관심·코스·방문 기록이 하나도 없으면(첫 방문) 숫자 세 칸을 처음부터 접어 둠: 자료가 온 뒤에야 접히며 아래가 끌어올려지던 것 방지. my.js 가 정확한 값으로 다시 맞춤(기록이 있으면 접지 않음) #}
+<script>try{var a=JSON.parse(localStorage.getItem("djdex-auth")||"null"),p=a&&a.user?"djdex@"+a.user.id+":":"djdex:",f=JSON.parse(localStorage.getItem(p+"favs")||"[]"),h=Array.isArray(f)&&f.length>0;if(!h){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(p)===0&&/^(course|visit:|visitlog:)/.test(k.slice(p.length))){h=true;break}}}if(!h)document.querySelector("[data-my-stats]").classList.add("none")}catch(e){}</script>
 {# 내 카드첩(C4): 카드첩을 MY의 으뜸 입구로. 숫자·카드는 housecard.js 가 기존 저장(앨범·관심·최근·배지)에서 채움 #}
 <a class="hc-my" href="cards.html" data-hc-my aria-label="내 카드첩 열기">
   <span class="hcm-ic" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
