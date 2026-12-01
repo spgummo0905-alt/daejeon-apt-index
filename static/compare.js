@@ -194,6 +194,40 @@
     return box;
   }
 
+  // V7-5 내 표시(프로젝트 안에서 연 비교에서만): 어느 프로젝트의 표시인지 알 수 있을 때만 보이고, 다녀온 곳과 이미 표시한 곳만 다룸. 목록·현장 완료 카드와 같은 기록(pick:<프로젝트>)에 저장, 앱은 판단하지 않음.
+  function picksPanel(cs) {
+    const pid = window.DJWorkspaceEmbed && window.DJWorkspaceEmbed.projectId, P = window.DJProjectPicks;
+    if (!pid || !P || !window.DJProjects || !window.DJVisitLog || !window.DJProjectFlow) return null;
+    const pr = DJProjects.read(pid); if (!pr) return null;
+    const region = document.body.dataset.region || "";
+    const mine = cs.filter(c => pr.slugs.includes(c.s));
+    const went = DJProjectFlow.visited(mine.map(c => c.s), DJVisitLog.list({ region, projectId: pid }), s => !!(DJ.visit(s) || {}).d);
+    const rows = mine.filter(c => went.has(c.s) || P.get(pid, c.s));
+    if (!rows.length) return null;
+    const box = el("section", "cmp-pick"), head = el("h3", "cmp-pick-h", "내 표시");
+    box.append(head);
+    rows.forEach(c => {
+      const row = el("div", "cmp-pick-r"), name = el("b", "cmp-pick-n", c.n), btns = el("div", "cmp-pick-b"), msg = el("p", "cmp-pick-m"); msg.setAttribute("role", "status");
+      const paint = saved => {
+        const cur = P.get(pid, c.s), at = P.when(pid, c.s);
+        btns.querySelectorAll("button").forEach(b => { const on = b.dataset.state === cur; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+        msg.textContent = cur && saved ? `저장됨 · ${new Date(at).getMonth() + 1}.${new Date(at).getDate()}` : "";
+        const tag = document.querySelector(`[data-cmp-mark="${c.s}"]`); if (tag) tag.textContent = cur ? P.LABEL[cur] : "";
+      };
+      P.STATES.forEach(st => {
+        const b = el("button", "cmp-pick-btn", P.LABEL[st]); b.type = "button"; b.dataset.state = st; b.setAttribute("aria-label", `${c.n} ${P.LABEL[st]}`);
+        b.addEventListener("click", () => {
+          const next = P.get(pid, c.s) === st ? "" : st;
+          if (!P.set(pid, c.s, next)) { paint(false); msg.textContent = "저장하지 못했어요. 다시 눌러 주세요."; return; }   // 저장 확인 전에는 채우지 않음
+          paint(true);
+        });
+        btns.append(b);
+      });
+      row.append(name, btns, msg); box.append(row); paint(false);
+    });
+    return box;
+  }
+
   function render(d) {
     if (picked.length >= 2 && DJ.act) DJ.act("cmp");   // 임장 배지 '나란히 비교'
     const box = document.getElementById("picked");
@@ -244,8 +278,11 @@
     const table = el("table", "cmp-table");
     const thead = el("thead"), hr = el("tr");
     hr.append(el("th", "", ""));
+    const pickPid = window.DJWorkspaceEmbed && window.DJWorkspaceEmbed.projectId;
     cs.forEach(c => { const th = el("th"); th.scope = "col"; const a = el("a", "", c.n); a.href = DJ.href(c);
-      th.append(el("span", "grade g-" + c.g, c.g), document.createTextNode(" "), a); hr.append(th); });
+      th.append(el("span", "grade g-" + c.g, c.g), document.createTextNode(" "), a);
+      if (pickPid && window.DJProjectPicks) { const m = el("small", "cmp-mark", DJProjectPicks.get(pickPid, c.s) ? DJProjectPicks.LABEL[DJProjectPicks.get(pickPid, c.s)] : ""); m.dataset.cmpMark = c.s; th.append(m); }   // V7-5 표시한 곳은 표 머리에 글자로
+      hr.append(th); });
     thead.append(hr); table.append(thead);
     const tb = el("tbody");
     // 항목별 1위 세기: 가격·종합 지수, 좋고 나쁨이 없는 줄, 학군 세부(·로 시작)는 빼고 셉니다
@@ -302,7 +339,7 @@
     cards.append(el("summary", "", `단지별 점수 카드 ${cs.length}장 보기`), cardGrid);
     if (dropped) out.append(el("p", "muted small cmp-dropped", `주소의 단지 중 ${dropped}곳은 겹치거나 없거나 4곳을 넘어서 뺐어요.`));
     verdict.hidden = true;   // 화면에는 우열 문장을 보이지 않음(우열·추천 표현 금지). 공유 문구 계산에만 그대로 사용
-    out.append(deckOf(cs), diffsOf(cs), fieldOf(cs), verdict, myFit(cs), scrollHint, wrap, moreBtn, el("p", "muted center small", "강조한 칸은 해당 항목에서 상대적으로 유리한 값입니다. 점수·세대수는 높을수록, 거리는 가까울수록 표시하며 가격에는 우열 표시를 붙이지 않습니다. 내 예산과 생활 조건을 함께 살펴보세요."), cards);
+    out.append(deckOf(cs), diffsOf(cs), fieldOf(cs), verdict, myFit(cs), picksPanel(cs) || "", scrollHint, wrap, moreBtn, el("p", "muted center small", "강조한 칸은 해당 항목에서 상대적으로 유리한 값입니다. 점수·세대수는 높을수록, 거리는 가까울수록 표시하며 가격에는 우열 표시를 붙이지 않습니다. 내 예산과 생활 조건을 함께 살펴보세요."), cards);
     out.classList.remove("pop"); void out.offsetWidth; out.classList.add("pop");
     // 공유: 같은 비교를 여는 링크와 등급 카드를 나란히 그린 그림 카드 (공유 시트, sharekit.js)
     shareBtn.onclick = () => {
