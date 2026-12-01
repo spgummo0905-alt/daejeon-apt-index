@@ -6583,3 +6583,10 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
 .pj-decided-b { flex: none; min-height: 44px; padding: 0 12px; font-size: 15px; font-weight: 800; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (max-width: 720px) { .pj-editor > .pj-decided { order: 2; } }
 
+/* V7-7 하단 고정 버튼이 떠 있는 둥근 메뉴를 14px 파고들던 것을 바로잡음: 메뉴 윗선(= 메뉴 높이 + 아래 여백 10px + 안전 영역)에서 6px 위에 놓음. 메뉴 높이는 ux-motion.js 가 재서 공개하는 --tabbar-height(없으면 68px) */
+@media (max-width: 719px) {
+  :root { --dock-bottom: calc(var(--tabbar-height, 68px) + 10px + 6px + env(safe-area-inset-bottom)); }
+  .apt-cta:not([hidden]), .pj-start:not([hidden]), body.cmp-ready .next-step { bottom: var(--dock-bottom); }
+  .sv-nav, .sv-quick-dock { bottom: var(--dock-bottom); }
+}
+
