@@ -3,7 +3,8 @@
 (function () {
   "use strict";
   const DJ = window.DJ, box = document.querySelector("[data-hc-cond]");
-  if (!DJ || !box || !DJ.cond) return;
+  const skel = document.querySelector("[data-hc-skel]"), unskel = () => { if (skel) skel.remove(); };   // V7-4 자리 표시는 카드가 들어가는 순간(또는 못 들어가는 모든 경우) 치움
+  if (!DJ || !box || !DJ.cond) { unskel(); return; }
   const { el } = DJ, ROOT = window.DJ_ROOT || "";
   const BUDGETS = [2, 3, 4, 5, 7, 10];
   const types = c => c.tp && c.tp.length ? c.tp : (c.p ? [[34, c.p, "84"]] : []);
@@ -12,7 +13,7 @@
   DJ.data().then(d => {
     const all = d.complexes; let cond = null;
     try { cond = DJ.cond(all, null); } catch (e) { cond = null; }
-    if (!cond || !all.length) return;
+    if (!cond || !all.length) { unskel(); return; }
     const active = cond.active(), list = active ? all.filter(c => cond.pass(c)) : all;
     const sec = el("div", "hcc-head");
     sec.append(el("b", "", active ? `내 조건 · ${region}` : `${region} 단지`));
@@ -31,7 +32,7 @@
       box.append(pills, go("hcc-go", "조건 정하기", ROOT + "finder.html"));
     }
     const two = el("div", "hcc-two"); two.append(go("", "지도로 보기", ROOT + "map.html"), go("", "임장 코스", ROOT + "projects.html"));
-    box.append(two); box.hidden = false;
+    box.append(two); box.hidden = false; unskel();
     // 최근 거래 3줄 (조건이 있으면 그 조건에 맞는 단지만, 부족하면 있는 만큼만)
     const rec = list.filter(c => c.ld && c.lp).sort((a, b) => b.ld.localeCompare(a.ld)).slice(0, 3);
     if (!rec.length) return;
@@ -44,5 +45,5 @@
       const rt = el("span", "hcc-rt"); rt.append(el("b", "", c.lp), el("small", "", c.ld.slice(5) + " 거래"));
       a.append(gr, mid, rt); g.append(a); });
     wrap.append(h, g); box.after(wrap);
-  });
+  }).catch(unskel);
 })();

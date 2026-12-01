@@ -6547,3 +6547,13 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 120ms; animation-timing-function: var(--ease-out, ease-out); }
 }
 
+/* V7-4 느린 망에서 늦게 채워지는 칸의 자리를 미리 잡음(폰만). 데이터(단지 목록 86KB)가 오기 전엔 비어 있다가 오면 650px가 한꺼번에 생겨 아래 내용이 밀려 내려갔음(홈 0.478, 찾기 0.405).
+   움직임·반짝임 없이 자리만 잡고, 내용이 들어가면 곧 사라짐(홈은 home-cond.js 가 치움, 찾기는 :empty 가 풀림) */
+.hc-skel { display: none; }
+@media (max-width: 720px) {
+  body[data-page="index"] .hc-skel { display: block; margin-top: 14px; }
+  body[data-page="index"] .hc-skel::before { content: ""; display: block; height: 363px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-sizing: border-box; }
+  body[data-page="index"] .hc-skel::after { content: ""; display: block; height: 255px; margin-top: 18px; border-radius: 20px; background: var(--surface); border: 1px solid var(--border); box-sizing: border-box; }
+  body[data-page="finder"] .sv-quick:empty { min-height: 790px; }
+}
+
