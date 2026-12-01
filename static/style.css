@@ -6557,3 +6557,18 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   body[data-page="finder"] .sv-quick:empty { min-height: 790px; }
 }
 
+/* V7-5 비교 화면의 내 표시(프로젝트 안에서만 나옴): 목록·현장 완료 카드와 같은 글자 버튼 세 개. 표시한 곳은 표 머리에도 글자로 */
+.cmp-pick { margin: 14px 0; padding: 12px 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+.cmp-pick-h { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: var(--muted); }
+.cmp-pick-r { display: grid; gap: 6px; padding: 8px 0; border-top: 1px solid var(--border); }
+.cmp-pick-r:first-of-type { border-top: 0; }
+.cmp-pick-n { font-size: 15px; }
+.cmp-pick-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cmp-pick-btn { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; word-break: keep-all; min-height: 52px; padding: 6px 6px; font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--text); background: transparent; border: 1.5px solid color-mix(in srgb, var(--text) 30%, transparent); border-radius: 14px; }
+.cmp-pick-btn.on { background: var(--navy); border-color: var(--navy); color: var(--on-navy); padding-left: 22px; }
+.cmp-pick-btn.on::before { content: "✓"; position: absolute; left: 7px; top: 3px; font-size: 14px; line-height: 1; }
+.cmp-pick-m { margin: 0; font-size: 14px; color: var(--muted); }
+.cmp-pick-m:empty { display: none; }
+.cmp-mark { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.cmp-mark:empty { display: none; }
+
