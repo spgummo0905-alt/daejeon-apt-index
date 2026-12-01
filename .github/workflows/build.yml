@@ -285,6 +285,10 @@ jobs:
       - id: deploy
         continue-on-error: true       # 올리기 단계는 GitHub 쪽 간헐 오류('Found 0 artifact(s)')로 실패하는 일이 있어 한 번 더 시도합니다
         uses: actions/deploy-pages@v4
+      - name: 배포 다시 시도 전 잠깐 기다리기 (첫 시도가 실패했을 때만)
+        id: deploy_wait
+        if: ${{ steps.deploy.outcome == 'failure' }}
+        run: sleep 75   # 추정: 올린 파일이 정상 등록돼도 GitHub 쪽에서 조회되기까지 잠깐 걸림(2026-12-01 로그: 등록 완료 0.6초 뒤 첫 시도와 1.3초 뒤 재시도가 모두 "0건"이었으나 파일은 실제로 있었음). 바로 재시도하면 같은 이유로 또 실패하므로 기다린 뒤 재시도
       - name: 배포 다시 시도 (첫 시도가 실패했을 때만)
         id: deploy_retry
         if: ${{ steps.deploy.outcome == 'failure' }}
