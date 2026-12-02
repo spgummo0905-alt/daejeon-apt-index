@@ -16,6 +16,7 @@ import shapely
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from markupsafe import Markup, escape
 
+from . import critical_css
 from . import movein as movein_mod
 from . import cardtraits, charts, heatmap, kapt, ogcard, pricechart, trends
 from .charts import eok, grade, nan as _nan
@@ -559,13 +560,17 @@ def build(table: pd.DataFrame, hist: pd.DataFrame, trades: pd.DataFrame, meta: d
     # 지도 대체 그림(카카오맵이 안 뜰 때만 보임)은 크기가 커서, 카카오맵을 쓰면 따로 두고 필요할 때만 받음 (home.js)
     if kakao_js_key and index_charts.get("map"):
         (out_dir / "map-fallback.html").write_text(index_charts["map"], encoding="utf-8")
-    (out_dir / "index.html").write_text(env.get_template("index.html").render(
+    _home_html = (env.get_template("index.html").render(
         rows=rows, root="", page_path="", charts=index_charts, tops=tops, gu_stats=gu_stats, gu_boards=gu_boards,
         value_list=value_list, value_ref=value_ref, board=month["board"], ticker=month["ticker"],
         leaders=month["leaders"], pulse=month["pulse"], movein=movein_mod.view(movein_rows or [], gus),
         hero_cards=sorted((r for r in rows if not r["small"] and r.get("rank")), key=lambda r: r["rank"])[:3],
         finder_cfg=__import__("json").dumps(cfg.raw.get("finder", {}), ensure_ascii=False),
-        **common), encoding="utf-8")
+        **common))
+    # V8-2 홈만: 첫 화면에 필요한 스타일(핵심)을 문서 안에 넣고 전체 스타일은 뒤늦게 받음(첫 글자가 나오는 시간을 줄임). 실패하면 그대로 둠
+    _home_html = critical_css.inline_critical(_home_html, (ROOT / "static" / "style.css").read_text(encoding="utf-8"),
+                                              ROOT / "static", ROOT / "djdex" / "critical_home.json", minify_css)
+    (out_dir / "index.html").write_text(_home_html, encoding="utf-8")
     # 인트로: 처음 온 사람에게 한 번 보여 주는 소개 (첫 화면이 이리로 한 번 보냄). 등급 분포·1위 카드·뜨거운 동네는 실제 자료
     ranked = sorted((r for r in rows if not r["small"] and r.get("rank")), key=lambda r: r["rank"])
     grade_dist = [{"g": g, "name": gname, "n": sum(1 for r in ranked if r["grade"] == g)} for _, g, gname in charts.GRADES]

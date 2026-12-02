@@ -1,0 +1,18 @@
+{
+ "설명": "첫 화면(홈) 핵심 스타일에 문서·스크립트 이름 분석만으로는 못 찾는 규칙을 고정으로 더합니다. 규칙의 문맥+선택자 글자(공백 제거)이며, 소스 스타일에서 사라진 것은 무시합니다. 갱신: node scripts/critical_collect.mjs 로 측정한 뒤 빠진 것만 추가.",
+ "keys": [
+  ".area-sub",
+  ".kmap-wrap:not(.show-names).kpin.nm",
+  ".kpin",
+  ".kpin.g-A",
+  ".kpin.g-B",
+  ".kpin.g-C",
+  ".kpin.g-D",
+  ".kpin.g-S",
+  ".kpin.hi",
+  ".kpin.nm",
+  ".select-pill",
+  ".select-pill::after",
+  ".select-pillselect"
+ ]
+}
