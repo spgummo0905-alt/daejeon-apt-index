@@ -7,6 +7,7 @@
   const groupOf = id => { const e = id && document.getElementById(id); const s = e && e.closest("[data-mg]"); return s ? s.dataset.mg : null; };
   function show(g) {
     if (!GROUPS.includes(g)) g = "favs";
+    document.documentElement.removeAttribute("data-mg-pre");   // V8-1 첫 그림 전에 미리 가려 둔 칸 규칙은 여기서부터 .mg-off 가 이어받음
     secs.forEach(e => e.classList.toggle("mg-off", e.dataset.mg !== g));
     seg.querySelectorAll("[data-mg-btn]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mgBtn === g)));
     try { sessionStorage.setItem(KEY, g); } catch (e) {}
@@ -204,6 +205,7 @@
     document.querySelectorAll("[data-my-stats] > div").forEach(c => { const dd = c.querySelector("dd"); c.classList.toggle("zero", !!dd && dd.textContent === "0"); });   // 비어 있는 단계는 흐리게(상태 구분용, 값은 그대로)
     const stBox = document.querySelector("[data-my-stats]"); if (stBox) stBox.classList.toggle("none", !favs.length && !courseN && !beenN);   // 세 숫자가 모두 0이면(첫 방문) 숫자 칸을 접음: 눌러 갈 곳이 없고 아래 빈 상태 안내가 다음 행동을 알려 줌(칸은 지우지 않음)
     const nx = document.querySelector("[data-my-next]");
+    document.documentElement.classList.remove("my-next-wait");   // V8-1 미리 잡아 둔 띠 자리는 여기서 실제 띠(또는 없음)로 바뀜
     if (nx) {
       const stops = DJ.courseStops(d).stops.length, cs = DJ.load("course", {}), own = !!(cs && !cs.auto && Array.isArray(cs.list) && cs.list.length && stops);   // 직접 짠 코스만 '코스 있음'(관심 단지에서 저절로 생긴 코스는 아님)
       const go = href => () => { location.href = href; };

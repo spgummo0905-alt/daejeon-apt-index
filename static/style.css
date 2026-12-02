@@ -6601,3 +6601,15 @@ p, li, dd, small, .muted, .lead, .pc-meta, .pb-s, .ki-note, .fl-tip, .fl-note, .
   .cmp-wait .vs-result > p.muted { visibility: hidden; }   /* 자료가 오기 전에 '2곳 이상 선택해 주세요'가 잘못 보이지 않게(자리는 그대로) */
 }
 
+/* V8-1 MY 세 칸 탭: 보일 칸만 첫 그림부터 보이게(my.html 의 작은 스크립트가 html[data-mg-pre] 를 붙이고 my.js 가 뜨면 떼며 .mg-off 가 이어받음). .mg-off 와 같은 모양(안 보임)만 */
+html[data-mg-pre="favs"] [data-mg]:not([data-mg="favs"]),
+html[data-mg-pre="visit"] [data-mg]:not([data-mg="visit"]),
+html[data-mg-pre="more"] [data-mg]:not([data-mg="more"]) { display: none !important; }
+/* V8-1 관심 단지가 저장돼 있으면 '다음 행동' 띠 자리(72px, 폰)를 미리 잡음. 띠가 뜨기 전에는 보이지 않고 자리만 차지 */
+@media (max-width: 719px) {
+  .my-next-wait .my-next[hidden] { display: block !important; visibility: hidden; min-height: 72px; }   /* 전체 [hidden] 규칙(!important)을 이기려면 같은 !important 필요 */
+}
+/* V8-1 관심 단지가 없을 때 빈 안내 카드의 실제 높이(폰 360~430px: 268px, 320px: 293px)로 자리를 잡음. 전에는 184px 이라 자료가 온 뒤 아래 계정 칸이 84px 내려갔음 */
+@media (max-width: 719px) { #favs.fav-wait0 { min-height: 268px; } }
+@media (max-width: 340px) { #favs.fav-wait0 { min-height: 293px; } }
+
