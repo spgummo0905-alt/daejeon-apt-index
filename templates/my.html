@@ -2,6 +2,8 @@
 {% block title %}관심 단지 · 집감{% endblock %}
 {% block description %}관심 단지와 임장 코스, 임장 노트, 최근 본 단지를 한곳에서 관리합니다.{% endblock %}
 {% block body %}
+{# V8-1 세 칸 탭 중 보이지 않을 칸을 첫 그림 전에 가려 둠: my.js 가 뜬 뒤에야 가리면서 '집 찾기 프로젝트' 안내가 잠깐 보였다 사라져 아래가 끌려 올라가던 것 방지. 주소에 #칸 이 있으면 건드리지 않고(my.js 가 처리), 스크립트가 안 뜨면 8초 뒤 풂. 읽기만 하고 저장하지 않음 #}
+<script>try{if(!location.hash){var g=sessionStorage.getItem("my-seg");if(g!=="visit"&&g!=="more")g="favs";var h=document.documentElement;h.setAttribute("data-mg-pre",g);setTimeout(function(){h.removeAttribute("data-mg-pre")},8000)}}catch(e){}</script>
 <section class="page-hero">
   <p class="eyebrow">관심 단지</p>
   <h1>눈여겨본 집부터<br>다녀온 기록까지, 한곳에</h1>
@@ -22,6 +24,8 @@
 </dl>
 {# V7-9 저장된 관심·코스·방문 기록이 하나도 없으면(첫 방문) 숫자 세 칸을 처음부터 접어 둠: 자료가 온 뒤에야 접히며 아래가 끌어올려지던 것 방지. my.js 가 정확한 값으로 다시 맞춤(기록이 있으면 접지 않음) #}
 <script>try{var a=JSON.parse(localStorage.getItem("djdex-auth")||"null"),p=a&&a.user?"djdex@"+a.user.id+":":"djdex:",f=JSON.parse(localStorage.getItem(p+"favs")||"[]"),h=Array.isArray(f)&&f.length>0;if(!h){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(p)===0&&/^(course|visit:|visitlog:)/.test(k.slice(p.length))){h=true;break}}}if(!h)document.querySelector("[data-my-stats]").classList.add("none")}catch(e){}</script>
+{# V8-1 저장된 관심 단지가 있으면 아래 '다음 행동' 띠(my-next)가 반드시 뜨므로 그 자리를 첫 그림 전에 미리 잡음(자료가 온 뒤 띠가 나타나며 아래를 밀어내리던 것 방지). my.js 가 띠를 정하면 거둠, 안 떠도 8초 뒤 거둠. 읽기만 함 #}
+<script>try{var a2=JSON.parse(localStorage.getItem("djdex-auth")||"null"),f2=JSON.parse(localStorage.getItem((a2&&a2.user?"djdex@"+a2.user.id+":":"djdex:")+"favs")||"[]");if(Array.isArray(f2)&&f2.length){var h2=document.documentElement;h2.classList.add("my-next-wait");setTimeout(function(){h2.classList.remove("my-next-wait")},8000)}}catch(e){}</script>
 {# 내 카드첩(C4): 카드첩을 MY의 으뜸 입구로. 숫자·카드는 housecard.js 가 기존 저장(앨범·관심·최근·배지)에서 채움 #}
 <a class="hc-my" href="cards.html" data-hc-my aria-label="내 카드첩 열기">
   <span class="hcm-ic" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
