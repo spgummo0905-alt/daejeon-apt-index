@@ -1,5 +1,5 @@
 // 첫 화면 핵심 스타일 수집기: 운영(또는 데모) 홈에 소스 static/style.css 를 끼워 넣고,
-// 브라우저가 알려 주는 '쓰인 규칙'의 글자 위치를 모아 JSON 으로 저장합니다. 사용: node critical_collect.mjs <out.json> <source style.css> [PLAYWRIGHT_PATH]
+// 브라우저가 알려 주는 '쓰인 규칙'의 글자 위치를 모아 JSON 으로 저장합니다. 사용: PAGE=finder node critical_collect.mjs <out.json> <source style.css> (PAGE 를 비우면 홈)
 import fs from 'fs';
 const out=process.argv[2], srcPath=process.argv[3];
 const { chromium } = await import(process.env.PLAYWRIGHT_PATH || 'playwright');
@@ -18,7 +18,7 @@ for (const c of configs){
   await p.route(/static\/style\.css/,async route=>route.fulfill({status:200,contentType:'text/css; charset=utf-8',body:src}));
   const cdp=await ctx.newCDPSession(p); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
   const heads=[]; cdp.on('CSS.styleSheetAdded',e=>heads.push(e.header)); await cdp.send('CSS.startRuleUsageTracking');
-  await p.goto(`${SITE}/${c.region}/`,{waitUntil:'networkidle'}).catch(()=>{}); await p.waitForTimeout(3500);
+  await p.goto(`${SITE}/${c.region}/${process.env.PAGE||''}`,{waitUntil:'networkidle'}).catch(()=>{}); await p.waitForTimeout(3500);
   const r=(await cdp.send('CSS.stopRuleUsageTracking')).ruleUsage; const h=heads.find(x=>/static\/style\.css/.test(x.sourceURL));
   let n=0; if(h) for (const x of r) if(x.styleSheetId===h.styleSheetId&&x.used){used.add(x.startOffset+':'+x.endOffset); n++;}
   log.push(`${c.region} ${c.w}px ${c.dark?'dark':'light'} seed${c.seed} reduce${c.reduce}: 쓰인 규칙 ${n}`);
