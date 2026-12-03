@@ -615,10 +615,12 @@ def build(table: pd.DataFrame, hist: pd.DataFrame, trades: pd.DataFrame, meta: d
     import json as _json
     finder_cfg = _json.dumps(cfg.raw.get("finder", {}), ensure_ascii=False)
     for name in APP_PAGES:
-        (out_dir / f"{name}.html").write_text(
-            env.get_template(f"{name}.html").render(root="", page_path=f"{name}.html", finder_cfg=finder_cfg,
-                                                       finder=cfg.raw.get("finder", {}), **common),
-            encoding="utf-8")
+        _page = env.get_template(f"{name}.html").render(root="", page_path=f"{name}.html", finder_cfg=finder_cfg,
+                                                       finder=cfg.raw.get("finder", {}), **common)
+        if name in CRITICAL_PAGES:   # V8-3 화면별 첫 화면 핵심 스타일(홈과 같은 방식, 고정 목록은 화면마다 따로). 실패하면 그대로 둠
+            _page = critical_css.inline_critical(_page, (ROOT / "static" / "style.css").read_text(encoding="utf-8"),
+                                                 ROOT / "static", ROOT / "djdex" / CRITICAL_PAGES[name], minify_css)
+        (out_dir / f"{name}.html").write_text(_page, encoding="utf-8")
     preview_ok = _preview_setup(cfg, out_dir, demo)
     _write_locmap(cfg, out_dir)
     if preview_ok:
@@ -1119,6 +1121,7 @@ def _themes(main_t, by_id, cfg, meta) -> list[dict]:
 
 THEME_ROWS = 400  # 구별로 걸러도 끝까지 볼 수 있게 넉넉히 (화면엔 12곳씩, 나머지는 숨겨 둠)
 APP_PAGES = ["compare", "finder", "my", "cards", "rooftop", "projects"]
+CRITICAL_PAGES = {"finder": "critical_finder.json"}   # 첫 화면 핵심 스타일을 넣는 화면 → 고정 목록 파일(djdex/critical_css.py)
 
 # 검색에 올리지 않는 화면: 도구·개인·비공개 화면과 지역 인트로(맨 앞 주소와 같은 본문).
 # templates/base.html 이 같은 목록으로 noindex 를 넣고, write_sitemap 이 사이트맵에서도 뺍니다.

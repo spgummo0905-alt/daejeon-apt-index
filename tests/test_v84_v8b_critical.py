@@ -83,11 +83,29 @@ def test_pinned_keys_still_exist_in_the_current_stylesheet_so_stale_ones_are_not
     live = {cc.key_of(n, c) for n, c in cc.walk(cc.parse(SRC))}
     assert pinned and pinned <= live, sorted(pinned - live)
 
-def test_only_the_home_page_gets_the_critical_style_and_after_it_is_rendered():
-    assert SITE.count("critical_css.inline_critical(") == 1
-    seg = SITE[SITE.index("_home_html = (env.get_template(\"index.html\")"):SITE.index("(out_dir / \"index.html\").write_text(_home_html")]
-    assert seg.index("_home_html = (env.get_template") < seg.index("critical_css.inline_critical(_home_html")
+def test_only_listed_pages_get_the_critical_style_and_only_after_they_are_rendered():
+    # 홈 + CRITICAL_PAGES 에 적힌 화면만. 목록은 정확히 이것(화면을 늘릴 때는 모양 비교를 하고 여기에 한 줄 더함)
+    assert SITE.count("critical_css.inline_critical(") == 2
+    assert 'CRITICAL_PAGES = {"finder": "critical_finder.json"}' in SITE
+    home = SITE[SITE.index("_home_html = (env.get_template(\"index.html\")"):SITE.index("(out_dir / \"index.html\").write_text(_home_html")]
+    assert home.index("_home_html = (env.get_template") < home.index("critical_css.inline_critical(_home_html")
     assert "(out_dir / \"index.html\").write_text(_home_html" in SITE
+    loop = SITE[SITE.index("for name in APP_PAGES:"):SITE.index("preview_ok = _preview_setup")]
+    assert loop.index("env.get_template(f\"{name}.html\").render(") < loop.index("if name in CRITICAL_PAGES:") < loop.index("critical_css.inline_critical(_page")
+    assert loop.index("critical_css.inline_critical(_page") < loop.index("write_text(_page")
+    assert "CRITICAL_PAGES[name]" in loop                                  # 화면마다 자기 고정 목록 파일을 씀
+
+def test_each_listed_page_has_its_own_pinned_file_that_still_matches_the_stylesheet():
+    live = {cc.key_of(n, c) for n, c in cc.walk(cc.parse(SRC))}
+    for page, fname in {"finder": "critical_finder.json"}.items():
+        f = R / "djdex" / fname
+        assert f.is_file(), page
+        keys = cc.load_keys(f)
+        assert keys <= live, (page, sorted(keys - live))                  # 소스 스타일에서 사라진 규칙이 남아 있으면 알림
+
+def test_collector_can_target_a_page():
+    col = (R / "scripts/critical_collect.mjs").read_text(encoding="utf8")
+    assert "process.env.PAGE||''" in col and "${c.region}/${process.env.PAGE" in col
 
 def test_banner_is_turned_on_before_first_paint_with_the_same_condition_as_its_script_and_never_writes():
     s = IDX[IDX.index("{# V8-2 띠가"):IDX.index('<p class="eyebrow">국토교통부 실거래')]
