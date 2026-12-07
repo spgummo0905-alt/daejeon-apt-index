@@ -86,7 +86,7 @@ def test_pinned_keys_still_exist_in_the_current_stylesheet_so_stale_ones_are_not
 def test_only_listed_pages_get_the_critical_style_and_only_after_they_are_rendered():
     # 홈 + CRITICAL_PAGES 에 적힌 화면만. 목록은 정확히 이것(화면을 늘릴 때는 모양 비교를 하고 여기에 한 줄 더함)
     assert SITE.count("critical_css.inline_critical(") == 2
-    assert 'CRITICAL_PAGES = {"finder": "critical_finder.json"}' in SITE
+    assert 'CRITICAL_PAGES = {"finder": "critical_finder.json", "compare": "critical_compare.json"}' in SITE
     home = SITE[SITE.index("_home_html = (env.get_template(\"index.html\")"):SITE.index("(out_dir / \"index.html\").write_text(_home_html")]
     assert home.index("_home_html = (env.get_template") < home.index("critical_css.inline_critical(_home_html")
     assert "(out_dir / \"index.html\").write_text(_home_html" in SITE
@@ -97,7 +97,7 @@ def test_only_listed_pages_get_the_critical_style_and_only_after_they_are_render
 
 def test_each_listed_page_has_its_own_pinned_file_that_still_matches_the_stylesheet():
     live = {cc.key_of(n, c) for n, c in cc.walk(cc.parse(SRC))}
-    for page, fname in {"finder": "critical_finder.json"}.items():
+    for page, fname in {"finder": "critical_finder.json", "compare": "critical_compare.json"}.items():
         f = R / "djdex" / fname
         assert f.is_file(), page
         keys = cc.load_keys(f)
