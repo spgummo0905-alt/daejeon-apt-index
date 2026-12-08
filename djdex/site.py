@@ -1121,7 +1121,7 @@ def _themes(main_t, by_id, cfg, meta) -> list[dict]:
 
 THEME_ROWS = 400  # 구별로 걸러도 끝까지 볼 수 있게 넉넉히 (화면엔 12곳씩, 나머지는 숨겨 둠)
 APP_PAGES = ["compare", "finder", "my", "cards", "rooftop", "projects"]
-CRITICAL_PAGES = {"finder": "critical_finder.json", "compare": "critical_compare.json"}   # 첫 화면 핵심 스타일을 넣는 화면 → 고정 목록 파일(djdex/critical_css.py)
+CRITICAL_PAGES = {"finder": "critical_finder.json", "compare": "critical_compare.json", "my": "critical_my.json"}   # 첫 화면 핵심 스타일을 넣는 화면 → 고정 목록 파일(djdex/critical_css.py)
 
 # 검색에 올리지 않는 화면: 도구·개인·비공개 화면과 지역 인트로(맨 앞 주소와 같은 본문).
 # templates/base.html 이 같은 목록으로 noindex 를 넣고, write_sitemap 이 사이트맵에서도 뺍니다.
