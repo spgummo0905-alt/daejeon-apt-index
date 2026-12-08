@@ -86,7 +86,7 @@ def test_pinned_keys_still_exist_in_the_current_stylesheet_so_stale_ones_are_not
 def test_only_listed_pages_get_the_critical_style_and_only_after_they_are_rendered():
     # 홈 + CRITICAL_PAGES 에 적힌 화면만. 목록은 정확히 이것(화면을 늘릴 때는 모양 비교를 하고 여기에 한 줄 더함)
     assert SITE.count("critical_css.inline_critical(") == 2
-    assert 'CRITICAL_PAGES = {"finder": "critical_finder.json", "compare": "critical_compare.json"}' in SITE
+    assert 'CRITICAL_PAGES = {"finder": "critical_finder.json", "compare": "critical_compare.json", "my": "critical_my.json"}' in SITE
     home = SITE[SITE.index("_home_html = (env.get_template(\"index.html\")"):SITE.index("(out_dir / \"index.html\").write_text(_home_html")]
     assert home.index("_home_html = (env.get_template") < home.index("critical_css.inline_critical(_home_html")
     assert "(out_dir / \"index.html\").write_text(_home_html" in SITE
@@ -97,11 +97,17 @@ def test_only_listed_pages_get_the_critical_style_and_only_after_they_are_render
 
 def test_each_listed_page_has_its_own_pinned_file_that_still_matches_the_stylesheet():
     live = {cc.key_of(n, c) for n, c in cc.walk(cc.parse(SRC))}
-    for page, fname in {"finder": "critical_finder.json", "compare": "critical_compare.json"}.items():
+    for page, fname in {"finder": "critical_finder.json", "compare": "critical_compare.json", "my": "critical_my.json"}.items():
         f = R / "djdex" / fname
         assert f.is_file(), page
         keys = cc.load_keys(f)
         assert keys <= live, (page, sorted(keys - live))                  # 소스 스타일에서 사라진 규칙이 남아 있으면 알림
+
+def test_collector_can_fake_saved_records_and_the_open_section_for_pages_that_change_with_them():
+    # MY 는 저장 기록(관심·임장·방문·내 표시)과 열린 구역에 따라 달라 빈 화면만 재면 규칙을 놓친다
+    col = (R / "scripts/critical_collect.mjs").read_text(encoding="utf8")
+    assert re.search(r"process\.env\.STATE_FILE(?![A-Za-z_])", col) and re.search(r"process\.env\.SEG(?![A-Za-z_])", col)   # 이름이 조금만 달라도(STATE_FILEX) 못 읽으므로 끝까지 맞는지 봄
+    assert "localStorage.setItem('djdex:'+k" in col and "sessionStorage.setItem('my-seg',seg)" in col
 
 def test_collector_can_target_a_page():
     col = (R / "scripts/critical_collect.mjs").read_text(encoding="utf8")
