@@ -6612,4 +6612,5 @@ html[data-mg-pre="more"] [data-mg]:not([data-mg="more"]) { display: none !import
 /* V8-1 관심 단지가 없을 때 빈 안내 카드의 실제 높이(폰 360~430px: 268px, 320px: 293px)로 자리를 잡음. 전에는 184px 이라 자료가 온 뒤 아래 계정 칸이 84px 내려갔음 */
 @media (max-width: 719px) { #favs.fav-wait0 { min-height: 268px; } }
 @media (max-width: 340px) { #favs.fav-wait0 { min-height: 293px; } }
-
+/* V8-7 홈 검색칸 안내 글자 대비: 색을 안 정해 브라우저 기본 회색(#757575)이 나와 밝은 화면 3.65:1, 어두운 화면 2.98:1 이었음(기준 4.5:1). 이미 쓰는 보조 글자색(--muted)으로: 밝은 화면 4.73:1, 어두운 화면 6.08:1. 글자 크기·위치는 그대로 */
+.hero-search input::placeholder { color: var(--muted); opacity: 1; }
