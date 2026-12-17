@@ -3,7 +3,7 @@
 {% block description %}관심 단지와 임장 코스, 임장 노트, 최근 본 단지를 한곳에서 관리합니다.{% endblock %}
 {% block body %}
 {# V8-1 세 칸 탭 중 보이지 않을 칸을 첫 그림 전에 가려 둠: my.js 가 뜬 뒤에야 가리면서 '집 찾기 프로젝트' 안내가 잠깐 보였다 사라져 아래가 끌려 올라가던 것 방지. 주소에 #칸 이 있으면 건드리지 않고(my.js 가 처리), 스크립트가 안 뜨면 8초 뒤 풂. 읽기만 하고 저장하지 않음 #}
-<script>try{if(!location.hash){var g=sessionStorage.getItem("my-seg");if(g!=="visit"&&g!=="more")g="favs";var h=document.documentElement;h.setAttribute("data-mg-pre",g);setTimeout(function(){h.removeAttribute("data-mg-pre")},8000)}}catch(e){}</script>
+<script>try{if(!location.hash){var g=sessionStorage.getItem("my-seg");if(g!=="visit"&&g!=="more")g="favs";var mgH=document.documentElement;mgH.setAttribute("data-mg-pre",g);setTimeout(function(){mgH.removeAttribute("data-mg-pre")},8000)}}catch(e){}</script>
 <section class="page-hero">
   <p class="eyebrow">관심 단지</p>
   <h1>눈여겨본 집부터<br>다녀온 기록까지, 한곳에</h1>

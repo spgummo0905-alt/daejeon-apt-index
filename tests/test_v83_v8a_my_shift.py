@@ -13,7 +13,9 @@ def test_hidden_tabs_are_hidden_before_first_paint_and_hash_links_are_left_to_my
     assert "if(!location.hash)" in PRE                                          # 주소에 #칸 이 있으면 my.js 가 처리
     assert 'sessionStorage.getItem("my-seg")' in PRE and 'g!=="visit"&&g!=="more"' in PRE   # 저장된 칸, 아니면 관심 칸
     assert 'setAttribute("data-mg-pre",g)' in PRE
-    assert 'setTimeout(function(){h.removeAttribute("data-mg-pre")},8000)' in PRE   # 스크립트가 안 떠도 풀림
+    assert 'setTimeout(function(){mgH.removeAttribute("data-mg-pre")},8000)' in PRE   # 스크립트가 안 떠도 풀림
+    # 이 스크립트의 var 는 문서 전체에서 공유됨(일반 script 라서). 아래 스크립트가 같은 이름 h 를 다른 값(참/거짓)으로 덮어쓰면 8초 뒤 h.removeAttribute 가 터지므로 이름을 따로 씀
+    assert "var h=" not in PRE and "var mgH=document.documentElement" in PRE
 
 def test_my_js_takes_over_on_first_show_and_uses_same_key_and_group_names():
     seg = MJ[MJ.index("  function show(g) {"):MJ.index("DJ.myShow = show;")]
