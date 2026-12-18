@@ -6614,3 +6614,18 @@ html[data-mg-pre="more"] [data-mg]:not([data-mg="more"]) { display: none !import
 @media (max-width: 340px) { #favs.fav-wait0 { min-height: 293px; } }
 /* V8-7 홈 검색칸 안내 글자 대비: 색을 안 정해 브라우저 기본 회색(#757575)이 나와 밝은 화면 3.65:1, 어두운 화면 2.98:1 이었음(기준 4.5:1). 이미 쓰는 보조 글자색(--muted)으로: 밝은 화면 4.73:1, 어두운 화면 6.08:1. 글자 크기·위치는 그대로 */
 .hero-search input::placeholder { color: var(--muted); opacity: 1; }
+
+/* V9-1 비교(폰): 단지 카드 바로 아래에 비교표를 올림. 전에는 '먼저 볼 차이'(215px)·'현장에서 확인할 것'(764px)이 표 앞에 있어 표가 위에서 1606px 아래에서 시작(첫 화면에 한 줄도 안 보임). 내용은 하나도 빼지 않고 순서만: 카드 → 옆으로 밀기 안내 → 표 → 표 설명 → 먼저 볼 차이 → 내 표시 → 현장 확인 → 내 조건 기준 → 단지별 카드. 작은 폰(높이 760 이하)에서 '차이'를 카드 앞에 두던 규칙(UX v3.2)도 이 순서가 이어받음 */
+@media (max-width: 719px) {
+  body.cmp-ready .vs-result > .cmp-dropped { order: -3; }
+  body.cmp-ready .vs-result > .cmp-deck { order: 1; }
+  body.cmp-ready .vs-result > .cmp-scroll { order: 2; }
+  body.cmp-ready .vs-result > .cmp-wrap { order: 3; }
+  body.cmp-ready .vs-result > .cmp-more { order: 4; }
+  body.cmp-ready .vs-result > p.center.small { order: 5; }
+  body.cmp-ready .vs-result > .cmp-diff { order: 6; }
+  body.cmp-ready .vs-result > .cmp-pick { order: 7; }
+  body.cmp-ready .vs-result > .cmp-field { order: 8; }
+  body.cmp-ready .vs-result > .cmp-fit { order: 9; }
+  body.cmp-ready .vs-result > .cmp-cards { order: 10; }
+}
