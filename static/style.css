@@ -6629,3 +6629,18 @@ html[data-mg-pre="more"] [data-mg]:not([data-mg="more"]) { display: none !import
   body.cmp-ready .vs-result > .cmp-fit { order: 9; }
   body.cmp-ready .vs-result > .cmp-cards { order: 10; }
 }
+
+/* V9-2 비교(폰): '임장 코스 만들기' 하단 고정 띠를 풀어 단지 카드 줄 위(칩 아래)의 흐름 안으로. 고정 띠(72px)+둥근 메뉴가 표를 약 160px 덮어 390x844에서 표가 2줄 남짓만 보이던 것. 이제 표는 둥근 메뉴만 덮음. 비교를 다 본 뒤에도 바로 누르도록 같은 버튼을 표 설명 뒤에 한 번 더 둠(.cmp-next-end). 버튼 크기·글자는 그대로(높이 56px 이상), 데스크톱은 손대지 않음 */
+@media (max-width: 719px) {
+  body.cmp-ready .next-step { position: static; z-index: auto; left: auto; right: auto; bottom: auto; margin: 0 0 10px; padding: 0; background: none; pointer-events: auto; }
+  body.cmp-ready .next-step .btn.primary { min-height: 56px; box-shadow: none; }
+  body.cmp-ready #vs-next { order: 0; }
+  body.cmp-ready { padding-bottom: 96px; }
+  body.cmp-ready .vs-result { padding-bottom: 0; }
+  body.cmp-ready .toast-zone { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  body.cmp-ready .rcd { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  body.cmp-ready .vs-result > .cmp-next-end { order: 5; margin: 12px 0 0; }
+  body.cmp-ready .vs-result > .cmp-next-end .btn.primary { width: 100%; min-height: 56px; font-size: 17px; font-weight: 800; border-radius: var(--r-md); }
+  body.cmp-ready .vs-result > .cmp-next-end .btn.primary::after { content: "›"; margin-left: auto; font-size: 24px; }
+}
+@media (min-width: 720px) { .cmp-next-end { display: none; } }

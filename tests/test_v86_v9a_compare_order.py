@@ -4,6 +4,9 @@ import pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 CSS = (R / "static/style.css").read_text(encoding="utf8")
 SEG = CSS[CSS.index("/* V9-1"):]
+_nx = SEG.find("\n/* ", 5)                          # 다음 블록(V9-2 등)은 이 시험의 범위가 아님
+if _nx > 0:
+    SEG = SEG[:_nx]
 MEDIA = SEG[SEG.index("@media"):]
 WANT = [".cmp-deck", ".cmp-scroll", ".cmp-wrap", ".cmp-more", "p.center.small", ".cmp-diff", ".cmp-pick", ".cmp-field", ".cmp-fit", ".cmp-cards"]
 

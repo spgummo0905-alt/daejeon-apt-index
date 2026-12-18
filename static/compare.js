@@ -36,6 +36,20 @@
     ["세대당 주차", c => c.pk, c => c.pk ? c.pk.toFixed(1) + "대" : "-", "high"],
   ];
 
+  // 임장 코스 만들기 버튼: 위치가 있는 단지 2곳 이상일 때만. 맨 위 줄(nextStep)과 표 뒤(render)에서 각각 하나씩 만들어 같은 일을 함
+  function courseButton(cs) {
+    const withLoc = cs.filter(c => Number.isFinite(c.la) && Number.isFinite(c.ln));
+    if (withLoc.length < 2 || !DJ.addToCourse) return null;
+    const b = el("button", "btn primary", "이 단지들로 임장 코스 만들기");
+    b.type = "button";
+    b.addEventListener("click", () => {
+      const n = DJ.addToCourse(withLoc.map(c => c.s));
+      if (n < 0) { DJ.toast("임장 코스가 꽉 찼어요", "관심 화면의 임장 코스에서 한 곳을 빼고 다시 넣어 주세요"); return; }
+      DJ.toast(n ? `임장 코스에 ${n}곳 넣었어요` : "이미 임장 코스에 들어 있어요", "순서와 첫 단지 길찾기는 코스 화면에서 볼 수 있어요", 7000, { label: "임장 코스 보기 →", href: (window.DJ_ROOT || "") + "my.html#course" });
+    });
+    return b;
+  }
+
   // 비교 다음 단계: 이미 있는 기능(임장 코스 담기, 프로젝트)으로 이어 줍니다. 누르기 전에는 아무것도 바꾸거나 이동하지 않습니다.
   //  · 코스로 보내려면 위치가 있는 단지 2곳 이상 · 코스에 넣은 뒤에는 관심 화면의 코스로 (첫 단지 길찾기가 거기 있음)
   function nextStep(cs) {
@@ -44,20 +58,12 @@
     box.replaceChildren();
     const withLoc = cs.filter(c => Number.isFinite(c.la) && Number.isFinite(c.ln));
     box.hidden = cs.length < 2;
-    document.body.classList.toggle("cmp-ready", cs.length >= 2);   // 모양만 바꿈: 입력 구역을 줄이고 다음 행동을 아래에 고정
+    document.body.classList.toggle("cmp-ready", cs.length >= 2);   // 모양만 바꿈: 입력 구역을 줄이고 다음 행동을 단지 카드 위로 올림
     if (cs.length < 2) return;
     box.append(el("p", "next-t", "고른 단지로 이어가기"));
     const row = el("div", "next-row");
-    if (withLoc.length >= 2 && DJ.addToCourse) {
-      const b = el("button", "btn primary", "이 단지들로 임장 코스 만들기");
-      b.type = "button";
-      b.addEventListener("click", () => {
-        const n = DJ.addToCourse(withLoc.map(c => c.s));
-        if (n < 0) { DJ.toast("임장 코스가 꽉 찼어요", "관심 화면의 임장 코스에서 한 곳을 빼고 다시 넣어 주세요"); return; }
-        DJ.toast(n ? `임장 코스에 ${n}곳 넣었어요` : "이미 임장 코스에 들어 있어요", "순서와 첫 단지 길찾기는 코스 화면에서 볼 수 있어요", 7000, { label: "임장 코스 보기 →", href: (window.DJ_ROOT || "") + "my.html#course" });
-      });
-      row.append(b);
-    }
+    const b = courseButton(cs);
+    if (b) row.append(b);
     const p = el("a", "btn", "집 찾기 프로젝트에서 이어가기");
     p.href = (window.DJ_ROOT || "") + "projects.html";
     row.append(p);
@@ -340,7 +346,10 @@
     cards.append(el("summary", "", `단지별 점수 카드 ${cs.length}장 보기`), cardGrid);
     if (dropped) out.append(el("p", "muted small cmp-dropped", `주소의 단지 중 ${dropped}곳은 겹치거나 없거나 4곳을 넘어서 뺐어요.`));
     verdict.hidden = true;   // 화면에는 우열 문장을 보이지 않음(우열·추천 표현 금지). 공유 문구 계산에만 그대로 사용
-    out.append(deckOf(cs), diffsOf(cs), fieldOf(cs), verdict, myFit(cs), picksPanel(cs) || "", scrollHint, wrap, moreBtn, el("p", "muted center small", "강조한 칸은 해당 항목에서 상대적으로 유리한 값입니다. 점수·세대수는 높을수록, 거리는 가까울수록 표시하며 가격에는 우열 표시를 붙이지 않습니다. 내 예산과 생활 조건을 함께 살펴보세요."), cards);
+        // 폰: 표를 다 본 뒤에도 바로 누를 수 있게 같은 버튼을 표 설명 뒤에 한 번 더(맨 위 것은 스크롤하면 올라가 사라짐). 데스크톱에서는 숨김
+    const endNext = el("div", "cmp-next-end"), endBtn = courseButton(cs);
+    if (endBtn) endNext.append(endBtn);
+out.append(deckOf(cs), diffsOf(cs), fieldOf(cs), verdict, myFit(cs), picksPanel(cs) || "", scrollHint, wrap, moreBtn, el("p", "muted center small", "강조한 칸은 해당 항목에서 상대적으로 유리한 값입니다. 점수·세대수는 높을수록, 거리는 가까울수록 표시하며 가격에는 우열 표시를 붙이지 않습니다. 내 예산과 생활 조건을 함께 살펴보세요."), cards, endNext);
     out.classList.remove("pop"); void out.offsetWidth; out.classList.add("pop");
     // 공유: 같은 비교를 여는 링크와 등급 카드를 나란히 그린 그림 카드 (공유 시트, sharekit.js)
     shareBtn.onclick = () => {
