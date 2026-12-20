@@ -354,3 +354,35 @@ def inline_critical(html, source_css, static_dir, pinned_path, minify):
         return html[:m.start()] + "<style>" + text + "</style>" + swap + "<noscript>" + link + "</noscript>" + html[m.end():]
     except Exception:
         return html
+
+
+# ---------------------------------------------------------------------------------------------
+# 같은 모양의 문서가 아주 많은 화면(단지 상세 1만 장 넘게)용: 문서마다 넣으면 한 장이 커져 사이트 용량이 한도에 가까워집니다.
+# 핵심 스타일을 파일 하나(static/critical-apt.css)로 만들어 모든 문서가 같이 쓰고, 브라우저는 한 번만 받습니다.
+# ---------------------------------------------------------------------------------------------
+def shared_critical(source_css, pinned_path, minify):
+    """고정 목록(pinned_path)에 든 규칙 + 글꼴 선언을 모은 파일 내용. 목록이 없거나 너무 작으면 None(= 적용 안 함)."""
+    try:
+        if not Path(pinned_path).is_file():
+            return None
+        crit = minify(critical_css(source_css, load_keys(pinned_path)))
+        if len(crit) < 5000:          # 글꼴 선언을 빼고 규칙만으로 너무 작으면(목록이 비었거나 망가짐) 적용 안 함
+            return None
+        fonts = "".join(x.group(0) for x in re.finditer(r"@font-face\s*\{[^}]*\}", source_css))
+        text = minify(fonts + critical_css(source_css, load_keys(pinned_path)))
+        if "</style" in text.lower():
+            return None
+        return text
+    except Exception:
+        return None
+
+
+def link_shared(html, shared_name, version):
+    """문서의 스타일 링크를 '작은 핵심 파일(막힘) + 뒤늦게 받는 전체 파일 + noscript' 로 바꿈. 링크를 못 찾으면 그대로."""
+    m = LINK.search(html)
+    if not m:
+        return html
+    link = m.group(0)
+    swap = link.replace(">", ' media="print" onload="this.media=\'all\'">', 1)
+    small = '<link rel="stylesheet" href="' + m.group(1) + "static/" + shared_name + "?v=" + version + '">'
+    return html[:m.start()] + small + swap + "<noscript>" + link + "</noscript>" + html[m.end():]
