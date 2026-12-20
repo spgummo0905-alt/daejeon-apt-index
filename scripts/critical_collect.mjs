@@ -11,6 +11,9 @@ const configs=[];
 for (const w of [320,360,390,430,600,768,820,1024,1280,1440,1920]) for (const dark of [0,1]) for (const seed of [0,1]) configs.push({region:'daejeon',w,dark,seed,reduce:0});
 configs.push({region:'daejeon',w:390,dark:0,seed:0,reduce:1},{region:'daejeon',w:1440,dark:1,seed:1,reduce:1});
 for (const r of ['sejong','cheongju','seoul']) configs.push({region:r,w:390,dark:0,seed:0,reduce:0},{region:r,w:1440,dark:1,seed:1,reduce:0});
+// PAGE_LIST=["daejeon/apt/30170-86", ...] 처럼 주소를 여러 개 주면(단지 상세처럼 같은 모양의 문서가 많은 화면) 주소마다 폭 390·820·1440 × 밝기 2가지로 모음
+const LIST=process.env.PAGE_LIST?JSON.parse(process.env.PAGE_LIST):null;
+if (LIST){ configs.length=0; for (const path of LIST) for (const w of [390,820,1440]) for (const dark of [0,1]) configs.push({path,region:'',w,dark,seed:0,reduce:0}); configs.push({path:LIST[0],region:'',w:390,dark:0,seed:0,reduce:1}); }
 const b=await chromium.launch(); const used=new Set(); const log=[];
 for (const c of configs){
   const ctx=await b.newContext({viewport:{width:c.w,height:c.w<700?844:900},colorScheme:c.dark?'dark':'light',reducedMotion:c.reduce?'reduce':'no-preference',serviceWorkers:'block',hasTouch:c.w<700,isMobile:c.w<700});
@@ -20,10 +23,10 @@ for (const c of configs){
   await p.route(/static\/style\.css/,async route=>route.fulfill({status:200,contentType:'text/css; charset=utf-8',body:src}));
   const cdp=await ctx.newCDPSession(p); await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
   const heads=[]; cdp.on('CSS.styleSheetAdded',e=>heads.push(e.header)); await cdp.send('CSS.startRuleUsageTracking');
-  await p.goto(`${SITE}/${c.region}/${process.env.PAGE||''}`,{waitUntil:'networkidle'}).catch(()=>{}); await p.waitForTimeout(3500);
+  await p.goto(c.path?`${SITE}/${c.path}`:`${SITE}/${c.region}/${process.env.PAGE||''}`,{waitUntil:'networkidle'}).catch(()=>{}); await p.waitForTimeout(3500);
   const r=(await cdp.send('CSS.stopRuleUsageTracking')).ruleUsage; const h=heads.find(x=>/static\/style\.css/.test(x.sourceURL));
   let n=0; if(h) for (const x of r) if(x.styleSheetId===h.styleSheetId&&x.used){used.add(x.startOffset+':'+x.endOffset); n++;}
-  log.push(`${c.region} ${c.w}px ${c.dark?'dark':'light'} seed${c.seed} reduce${c.reduce}: 쓰인 규칙 ${n}`);
+  log.push(`${c.path||c.region} ${c.w}px ${c.dark?'dark':'light'} seed${c.seed} reduce${c.reduce}: 쓰인 규칙 ${n}`);
   await ctx.close(); }
 await b.close();
 fs.writeFileSync(out,JSON.stringify({srcLen:src.length,ranges:[...used].map(s=>s.split(':').map(Number)),log}));

@@ -655,6 +655,12 @@ def build(table: pd.DataFrame, hist: pd.DataFrame, trades: pd.DataFrame, meta: d
     # 입지 지도 '교육'에 그리는 주요 학원가 (설정에 좌표가 있는 지역만)
     lm_hubs = _json.dumps([{"name": h["name"], "lat": h["lat"], "lng": h["lng"]} for h in cfg.hub.get("hubs", [])
                            if "lat" in h and "lng" in h], ensure_ascii=False)
+    # V9-5 단지 상세 첫 화면 핵심 스타일: 문서 1만 장 넘게가 파일 하나를 같이 씀(문서마다 넣으면 사이트가 너무 커짐). 실패하면 그대로
+    _apt_crit = critical_css.shared_critical((ROOT / "static" / "style.css").read_text(encoding="utf-8"),
+                                             ROOT / "djdex" / "critical_apt.json", minify_css)
+    if _apt_crit:
+        (out_dir / "static" / "critical-apt.css").write_text(_apt_crit, encoding="utf-8")
+        _apt_crit_v = hashlib.sha1(_apt_crit.encode("utf-8")).hexdigest()[:8]   # 핵심 파일 내용이 바뀌면 주소도 바뀜
     for c in rows:
         cid = c["complex_id"]
         h = hist_by.get(cid)
@@ -719,6 +725,8 @@ def build(table: pd.DataFrame, hist: pd.DataFrame, trades: pd.DataFrame, meta: d
             points=_points(c, gu_med, factors, cfg.region_name, leader_by_gu.get(c["gu"])),
             n_total=n_total, badges=_card_badges(c), gems=GEMS.get(c["grade"], 1),
             hill=hill_view(c), noise=noise_view(c), preview_ok=c['slug'] in preview_ok, **common)
+        if _apt_crit:
+            html = critical_css.link_shared(html, "critical-apt.css", _apt_crit_v)
         (out_dir / "apt" / f"{c['slug']}.html").write_text(html, encoding="utf-8")
     # 빌드 로그: 평형별 시세에 전세·월세가 붙은 단지 (전체 반영률, 거래 기준)
     tot = sum(r.get("n_trades") or 0 for r in rows) or 1
