@@ -1,0 +1,99 @@
+{# 첫 진입 문 열기 인트로(덮는 막). 본문은 처음부터 문서에 있고 이 막은 위에 잠깐 덮였다 걷힌다.
+   보이는 사람: 이 창에서 처음 들어온 사람 중 내 기록이 있는 사람(기록 없는 첫 방문자는 intro.html 로 감).
+   안 보이는 경우: 움직임 줄이기 설정, 검색 로봇, 사이트 안에서 넘어온 경우, ?skip ?stay 주소, 이 창에서 이미 본 뒤.
+   누르거나 키·스크롤하면 바로 건너뜀. 움직임 시간은 120/220/300ms 만(앞 대기 720ms 는 문이 열리기 전 머무는 시간). #}
+<script>
+{% raw %}(function(){
+var d=document,h=d.documentElement;
+if(!window.__djDoor)return;
+if((window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||/bot|crawl|spider|slurp|yeti|daum|lighthouse/i.test(navigator.userAgent))return;
+var dark=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);
+var E="cubic-bezier(.22,1,.36,1)",T=720,U=T+1100;
+var CSS=`
+html.dji{background:var(--djbg)}
+html.dji::before{content:"";position:fixed;inset:0;background:var(--djbg);z-index:2147482999;animation:dji-gone 120ms steps(1,end) ${U}ms both}
+html.dji-built::before{display:none}
+html.dji .hero-copy>.ob-banner{animation:dji-rise 220ms ${E} ${T+30}ms both}
+html.dji .hero-copy>.hero-search.ac-wrap{animation:dji-rise 220ms ${E} ${T+90}ms both}
+html.dji .hero-copy>.hc-cond{animation:dji-rise 220ms ${E} ${T+150}ms both}
+html.dji .hero-copy>.hcc-recent{animation:dji-rise 220ms ${E} ${T+210}ms both}
+html.dji .hero-copy>.hc-home{animation:dji-rise 220ms ${E} ${T+270}ms both}
+html.dji header.site .brand{animation:dji-step 120ms steps(1,end) ${T+240}ms both}
+html.dji main{animation:dji-settle 300ms ${E} ${T+30}ms both;transform-origin:50% 30%}
+@keyframes dji-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes dji-step{from{opacity:0}to{opacity:1}}
+@keyframes dji-gone{from{opacity:1}to{opacity:0}}
+@keyframes dji-vis{from{visibility:visible}to{visibility:hidden}}
+@keyframes dji-flip{from{transform:translate(var(--dx),var(--dy)) scale(var(--s))}to{transform:none}}
+@keyframes dji-word{from{color:var(--c0)}to{color:var(--wc)}}
+@keyframes dji-dot{from{background:var(--d0)}to{background:var(--dc)}}
+@keyframes dji-ring{from{box-shadow:0 0 0 1.5px var(--ring0)}to{box-shadow:0 0 0 1.5px transparent}}
+@keyframes dji-dl{from{transform:none}to{transform:translateX(-101%)}}
+@keyframes dji-dr{from{transform:none}to{transform:translateX(101%)}}
+@keyframes dji-sw1{from{transform:rotate(7deg)}to{transform:rotate(-2.5deg)}}
+@keyframes dji-sw2{from{transform:rotate(-2.5deg)}to{transform:rotate(0)}}
+@keyframes dji-drop{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
+@keyframes dji-fall{from{opacity:1;transform:none}to{opacity:0;transform:translateY(24px)}}
+@keyframes dji-logoin{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes dji-tagl{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes dji-settle{from{transform:scale(.97);opacity:.55}to{transform:none;opacity:1}}
+html.dji{--djbg:#F7F4EC}
+@media (prefers-color-scheme:dark){html.dji{--djbg:#0e1512}}
+#dji{--f:"Pretendard Variable","Noto Sans KR",sans-serif;position:fixed;inset:0;box-sizing:border-box;z-index:2147483000;background:transparent;overflow:hidden;animation:dji-vis 1ms steps(1,end) ${T+380}ms both;--door1:#FBF9F3;--door2:#F2EEE4;--seam:rgba(24,40,72,.16);--trim:rgba(24,40,72,.10);--trim2:rgba(24,40,72,.05);--lit:rgba(255,255,255,.75);--edge:rgba(24,40,72,.07);--ink:#182848;--em:#13795b;--cord:#d9a93f;--signbg:#182848;--signfg:#F7F4EC;--signsm:#d9a93f;--signsh:0 1px 1px rgba(24,40,72,.10),0 6px 14px -4px rgba(24,40,72,.22),0 22px 36px -14px rgba(24,40,72,.30),inset 0 1px 0 rgba(255,255,255,.16);}
+@media (prefers-color-scheme:dark){#dji{--door1:#131d19;--door2:#0e1512;--seam:rgba(247,244,236,.14);--trim:rgba(247,244,236,.10);--trim2:rgba(0,0,0,.35);--lit:rgba(247,244,236,.07);--edge:rgba(0,0,0,.30);--ink:#F7F4EC;--em:#6fd1ae;--signbg:#1d3358;--signsh:0 1px 1px rgba(0,0,0,.4),0 8px 18px -6px rgba(0,0,0,.6),0 24px 40px -16px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.10);}}
+#dji-logo{position:fixed;z-index:2147483001;transform-origin:0 0;pointer-events:none;will-change:transform;animation:dji-flip 300ms ${E} ${T}ms both,dji-gone 120ms steps(1,end) ${T+240}ms both}
+#dji-logo .in{transform-origin:50% 50%;animation:dji-logoin 220ms ${E} 240ms both}
+#dji-logo .brand{pointer-events:none}
+#dji-logo .brand-word{animation:dji-word 300ms ${E} ${T}ms both}
+#dji-logo .brand-dot{animation:dji-dot 300ms ${E} ${T}ms both}
+#dji-logo .brand-sym{animation:dji-ring 300ms ${E} ${T}ms both}
+#dji .dr,#dji .dl{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(180deg,var(--door1),var(--door2));will-change:transform}
+#dji .dl{left:0;animation:dji-dl 300ms ${E} ${T}ms both}
+#dji .dr{right:0;animation:dji-dr 300ms ${E} ${T+60}ms both}
+#dji .dl::before,#dji .dr::before{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--seam)}
+#dji .dl::before{right:0}#dji .dr::before{left:0}
+#dji .dl::after,#dji .dr::after{content:"";position:absolute;top:0;bottom:0;width:20px;pointer-events:none}
+#dji .dl::after{left:100%;background:linear-gradient(90deg,var(--edge),transparent)}
+#dji .dr::after{right:100%;background:linear-gradient(270deg,var(--edge),transparent)}
+#dji .pn{position:absolute;top:5%;bottom:6%;box-sizing:border-box;border:1px solid var(--trim);border-radius:16px;box-shadow:inset 0 1px 0 var(--lit),inset 0 -1px 0 var(--trim2)}
+#dji .dl .pn{left:9%;right:7%}#dji .dr .pn{right:9%;left:7%}
+#dji .col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;box-sizing:border-box}
+#dji .hang{position:relative;width:184px;height:128px;flex:none;animation:dji-fall 120ms ${E} ${T-60}ms both}
+#dji .sw{position:absolute;left:50%;top:0;width:0;height:0;transform-origin:0 0;animation:dji-sw1 220ms ${E} 120ms both,dji-sw2 120ms ${E} 340ms both}
+#dji .cord{position:absolute;left:-1px;top:0;width:2px;height:20px;background:var(--cord);border-radius:1px}
+#dji .sign{position:absolute;left:-88px;top:18px;width:176px;height:94px;box-sizing:border-box;border-radius:24px;background:var(--signbg);color:var(--signfg);display:grid;align-content:center;justify-items:center;gap:8px;text-align:center;box-shadow:var(--signsh);animation:dji-drop 220ms ${E} 0ms both}
+#dji .sign b{font:800 32px/1 var(--f);letter-spacing:-.045em}
+#dji .sign small{font:700 14px/1 var(--f);letter-spacing:-.01em;color:var(--signsm)}
+#dji .lg{position:relative;width:160px;height:88px;margin-top:26px;flex:none}
+#dji .sp{position:absolute;inset:0}
+#dji .tag{margin:22px 0 0;max-width:300px;text-align:center;color:var(--ink);font:700 20px/1.5 var(--f);letter-spacing:-.03em;animation:dji-tagl 220ms ${E} 300ms both,dji-gone 120ms ${E} ${T-90}ms forwards}
+#dji .tag em{font-style:normal;font-weight:900;color:var(--em)}
+html.dji-skip #dji{opacity:0!important;animation:none!important;transition:none!important}
+html.dji-skip #dji-logo{display:none!important}
+html.dji-skip main{animation:none!important}
+html.dji-skip .hero-copy>*,html.dji-skip header.site .brand{animation:none!important}
+`;
+var HTML=`<div class="dl"><i class="pn"></i></div><div class="dr"><i class="pn"></i></div><div class="col"><div class="hang"><div class="sw"><i class="cord"></i><div class="sign"><b>임장 중</b><small>다녀올게요</small></div></div></div><div class="lg"><div class="sp"></div></div><p class="tag">좋은 집의 가치를,<br><em>내 기준</em>으로 발견해요.</p></div>`;
+try{sessionStorage.setItem("dj-door","1")}catch(e){}
+var st=d.createElement("style");st.textContent=CSS;d.head.appendChild(st);h.classList.add("dji");
+var built=0,mo=null;
+function build(){
+  var b=d.querySelector("header.site .brand");if(!b||!d.body||built)return;built=1;if(mo)mo.disconnect();h.classList.add("dji-built");
+  var r=b.getBoundingClientRect(),w=b.querySelector(".brand-word"),sy=b.querySelector(".brand-sym"),dt=b.querySelector(".brand-dot");
+  var cw=getComputedStyle(w),cd=getComputedStyle(dt),cs=getComputedStyle(sy);
+  var o=d.createElement("div");o.id="dji";o.setAttribute("aria-hidden","true");o.innerHTML=HTML;d.body.appendChild(o);
+  var sp=o.querySelector(".sp").getBoundingClientRect(),S=2;
+  var L=d.createElement("div");L.id="dji-logo";L.setAttribute("aria-hidden","true");
+  L.innerHTML='<div class="in">'+b.outerHTML.replace(/ href="[^"]*"/,"").replace(/ aria-label="[^"]*"/,"")+'</div>';
+  L.style.cssText="left:"+r.x+"px;top:"+r.y+"px;width:"+r.width+"px;height:"+r.height+"px;--s:"+S+";--dx:"+(sp.left+sp.width/2-r.x-S*r.width/2)+"px;--dy:"+(sp.top+sp.height/2-r.y-S*r.height/2)+"px;--wc:"+cw.color+";--dc:"+cd.backgroundColor+";--c0:"+(cw.color)+";--d0:"+(cd.backgroundColor)+";--ring0:"+("transparent");
+  d.body.appendChild(L);
+  var lw=L.querySelector(".brand-word");lw.style.fontSize=cw.fontSize;lw.style.letterSpacing=cw.letterSpacing;lw.style.fontWeight=cw.fontWeight;
+  var ls=L.querySelector(".brand-sym");ls.style.width=cs.width;ls.style.height=cs.height;ls.style.borderRadius=cs.borderRadius;
+  var skip=function(){if(h.classList.contains("dji-skip"))return;h.classList.add("dji-skip");setTimeout(function(){h.classList.remove("dji");h.classList.remove("dji-skip");o.remove();L.remove()},400)};
+  ["pointerdown","keydown","wheel","touchmove"].forEach(function(t){d.addEventListener(t,skip,{once:true,passive:true,capture:true})});
+  setTimeout(function(){h.classList.remove("dji");o.remove();L.remove()},U+400);
+}
+if(d.querySelector("header.site .brand")&&d.body)build();else{mo=new MutationObserver(build);mo.observe(h,{childList:true,subtree:true});d.addEventListener("DOMContentLoaded",function(){build();if(!built)h.classList.remove("dji")})}
+})();
+{% endraw %}
+</script>
