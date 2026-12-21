@@ -5,7 +5,7 @@ PJ = (R / "static/projects.js").read_text(encoding="utf8")
 FL = (R / "static/project-flow.js").read_text(encoding="utf8")
 HT = (R / "templates/projects.html").read_text(encoding="utf8")
 CSS = (R / "static/style.css").read_text(encoding="utf8")
-B = CSS[CSS.index("/* V7-6 이 집으로 정했어요"):]
+B = CSS[CSS.index("/* V7-6 이 집으로 정했어요"):CSS.index("/* V11-A") if "/* V11-A" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 
 def test_decide_button_only_in_card_under_like_and_saves_before_stamp():
     s = PJ[PJ.index("const decideRow = el("):PJ.index("row.append(lab, btns, note, decideRow)")]

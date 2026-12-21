@@ -6,7 +6,7 @@ PJ = (R / "static/projects.js").read_text(encoding="utf8")
 FL = (R / "static/project-flow.js").read_text(encoding="utf8")
 CSS = (R / "static/style.css").read_text(encoding="utf8")
 STORE = (R / "static/project-store.js").read_text(encoding="utf8")
-B = CSS[CSS.index("/* V6-2 임장 화면 접기"):]
+B = CSS[CSS.index("/* V6-2 임장 화면 접기"):CSS.index("/* V11-A") if "/* V11-A" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 
 def test_three_folds_wrap_existing_parts_and_nothing_is_removed():
     assert HTML.count("data-pj-fold open") == 3

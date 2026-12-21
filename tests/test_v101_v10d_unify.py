@@ -5,7 +5,7 @@ import re
 R = pathlib.Path(__file__).resolve().parent.parent
 CSS = (R / "static/style.css").read_text(encoding="utf8")
 START = CSS.index("/* V10-D 내부 화면 통일")
-B = CSS[START:]
+B = CSS[START:CSS.index("/* V11-A")] if "/* V11-A" in CSS else CSS[START:]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 PHONE = B[B.index("@media (max-width: 720px) {"):B.index("@media (max-width: 720px) and (prefers-color-scheme: dark)")]
 
 
@@ -18,7 +18,7 @@ def rule(sel_part):
 def test_block_is_last_and_ends_with_brace():
     assert CSS.rstrip().endswith("}")
     assert "/* V10-D" in CSS and CSS.count("/* V10-D") == 1
-    assert "/* V" not in B[10:]            # 뒤에 다른 블록 없음
+    assert "/* V" not in B[10:]            # 이 블록 안에 다른 블록 표시 없음
 
 
 def test_all_rules_phone_only_and_desktop_untouched():
