@@ -6658,3 +6658,15 @@ html[data-mg-pre="more"] [data-mg]:not([data-mg="more"]) { display: none !import
 @media (max-width: 720px) and (prefers-color-scheme: dark) {
   :root { --u-sh: 0 1px 1px rgba(0, 0, 0, .25), 0 8px 18px -8px rgba(0, 0, 0, .55); }
 }
+
+/* V11-A 언더레이(다음 제안 카드): 비교 결과·찾기 결과·현장 기록 저장 뒤처럼 '여기서 닫을' 자리의 본문 맨 끝에 깔려 있다가 스크롤로 살짝 드러남. 팝업·고정 띠·모달이 아니라 문서 흐름 안의 카드이고 닫기를 눌러야만 사라지는 구조도 아님. 움직임은 투명도·위치만 300ms, 사이트 공통 곡선. 색·모서리·그림자는 기존 토큰 */
+.underlay { margin: 20px 0 0; padding: 18px; border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out); }
+.underlay:not(.in):not(:focus-within) { opacity: 0; transform: translateY(12px); }
+.underlay .ul-t { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -.02em; line-height: 1.4; }
+.underlay .ul-s { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+.underlay .ul-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.underlay .ul-a { min-height: 48px; }
+.underlay .ul-x { min-height: 44px; margin-left: auto; font-size: 14px; }
+body .vs-result > .underlay { order: 11; }   /* 점수 카드 접이식(order 10)보다도 뒤: 비교 결과의 맨 끝 */
+.fm-sec .underlay { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .underlay { transition: none; } .underlay:not(.in):not(:focus-within) { opacity: 1; transform: none; } }

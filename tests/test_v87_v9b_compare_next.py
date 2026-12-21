@@ -26,7 +26,7 @@ def test_second_button_sits_after_the_table_note_and_is_phone_only():
     assert DESK.strip() == "@media (min-width: 720px) { .cmp-next-end { display: none; } }"        # 이 블록의 끝까지 이것뿐(다른 화면 규칙을 끼워 넣지 않음)
     # 같은 order 5 인 표 설명(p.center.small, V9-1)보다 DOM 에서 뒤에 와야 설명 → 버튼 순서가 됨
     a = JS.index("scrollHint, wrap, moreBtn, el(\"p\", \"muted center small\"")
-    assert JS.index("cards, endNext);", a) > a
+    assert JS.index("cards, endNext, ul);", a) > a   # V11-A: 맨 끝에 다음 제안 칸(ul)이 붙음. 표 설명 → 버튼 순서는 그대로
 
 def test_both_buttons_come_from_one_function_so_they_do_the_same_thing():
     assert JS.count("function courseButton(cs) {") == 1

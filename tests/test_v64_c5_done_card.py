@@ -19,9 +19,9 @@ def test_first_visit_wording_uses_saved_visit_dates_only():
     assert "(DJ.visit(c.s) || {}).d" in FIELD
 def test_done_card_links_to_existing_cards_page_and_sits_before_stamp():
     assert 'doneGo.href = (window.DJ_ROOT || "") + "cards.html"' in FIELD
-    assert "s.append(t, saveEl, been, done, stamp, again, dated, note);" in FIELD
+    assert "s.append(t, saveEl, been, done, under, stamp, again, dated, note);" in FIELD
 def test_css_uses_no_external_files_and_respects_reduced_motion():
-    b = CSS[CSS.index("/* C5 완료 카드"):]
+    b = CSS[CSS.index("/* C5 완료 카드"):CSS.index("/* V11-A") if "/* V11-A" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
     assert "url(" not in b and "@import" not in b
     assert "@media (prefers-reduced-motion: reduce) { .fm-done.in { animation: none; } }" in b
     assert ".fm-done[hidden] { display: none; }" in b

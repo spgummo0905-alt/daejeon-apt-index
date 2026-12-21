@@ -458,6 +458,22 @@
       row.append(lab, btns, msg);
       return { row, show() { row.hidden = !inProject(); paint(false); } };
     })();
+    // 언더레이(저장 뒤): 완료 카드의 큰 버튼이 '다음 단지'를 이미 말하면 같은 제안을 또 하지 않음. 코스·프로젝트에 이어 갈 곳이 없을 때만, 관심 단지 중 아직 안 가 본 곳을 사실대로 이어 줌(앱이 고르지 않음)
+    const under = el("aside", "underlay"); under.hidden = true;
+    const underNext = () => {
+      const U = window.DJUnderlay;
+      if (!U) return;
+      DJ.data().then(d => {
+        const pid = window.DJWorkspaceEmbed?.projectId, proj = pid && window.DJProjects ? DJProjects.read(pid) : null;
+        const order = proj ? proj.slugs.filter(s => d.bySlug[s]) : DJ.courseStops(d).stops.map(c => c.s);
+        const went = new Set(d.complexes.filter(c => (DJ.visit(c.s) || {}).d).map(c => c.s));
+        if (DJProjectFlow.nextUnvisited(order, slug, went)) { U.hide(under); return; }
+        const left = DJ.favs().filter(s => s !== slug && d.bySlug[s] && !went.has(s));
+        if (!left.length) { U.hide(under); return; }
+        U.show(under, { id: "fm", title: `아직 안 가 본 관심 단지가 ${left.length}곳 있어요`, sub: "다음에 둘러볼 곳을 이어서 볼 수 있어요. 이 기록은 이미 저장됐어요.",
+          links: left.slice(0, 3).map(s => ({ href: DJ.href(d.bySlug[s]) + "#field", label: d.bySlug[s].n + " 현장 체크" })) });
+      }).catch(() => U.hide(under));
+    };
     done.append(doneIc, doneT, doneS, doneL, doneGo);
     if (picks) done.append(picks.row);
     done.append(doneCards);
@@ -468,7 +484,7 @@
       }).catch(() => { doneT.textContent = "임장 기록이 남았어요"; });
       doneT.textContent = "임장 기록이 남았어요";
       doneL.textContent = name + " · " + v.d.slice(5).replace("-", ".") + " 방문 도장";
-      done.hidden = false; nextStep(); if (picks) picks.show();
+      done.hidden = false; nextStep(); underNext(); if (picks) picks.show();
       if (!DJ.calm) { done.classList.remove("in"); void done.offsetWidth; done.classList.add("in"); }
       done.scrollIntoView({ block: "nearest", behavior: DJ.calm ? "auto" : "smooth" });
     };
@@ -501,7 +517,7 @@
     retryBtn = el("button", "btn sm fm-retry", "다시 보내기"); retryBtn.type = "button"; retryBtn.hidden = true;
     retryBtn.addEventListener("click", () => { retryBtn.disabled = true; pending = true; paintSave(); Promise.resolve(DJ.syncRetry && DJ.syncRetry()).finally(() => { retryBtn.disabled = false; paintSave(); }); });
     saveEl.append(retryBtn); paintSave();
-    s.append(t, saveEl, been, done, stamp, again, dated, note);
+    s.append(t, saveEl, been, done, under, stamp, again, dated, note);
     return s;
   }
 

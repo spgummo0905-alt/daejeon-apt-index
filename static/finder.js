@@ -607,6 +607,7 @@
       document.querySelector("[data-sv-tags]").replaceChildren();
       gridBox.replaceChildren();
       more.hidden = true;
+      if (window.DJUnderlay) DJUnderlay.hide(document.querySelector("[data-underlay=fd]"));
       return;
     }
     list = ALL.filter(c => pass(c, S)).map(c => ({ c, f: fit(c, S) }));
@@ -624,6 +625,7 @@
     page();
     if (!list.length) gridBox.append(relax());
     peek();
+    fdUnderlay();
   }
   // 질문 바로 위 '바로 보기' 줄: 조건을 바꿀 때마다 지금 맨 위 후보 3곳이 바뀐다 (결과 목록과 같은 계산, 새 저장 없음)
   function peek() {
@@ -640,6 +642,16 @@
     });
     if (list.length > 3) { const m = el("a", "sv-peek-card more", `${(list.length - 3).toLocaleString()}곳 더`); m.href = "#results"; row.append(m); }
     pk.replaceChildren(row);
+  }
+  // 언더레이(결과 끝): 같은 조건으로 다른 지역을 열어 보는 실제 링크. 구·역까지 거리는 지역마다 뜻이 달라 빼고, 예산·평형·준공·꼭 필요한 것·학교만 이어 감. 저장은 하지 않음
+  function fdUnderlay() {
+    const U = window.DJUnderlay, host = document.querySelector("[data-underlay=fd]");
+    if (!U || !host) return;
+    let rg = []; try { rg = JSON.parse(document.getElementById("ul-regions").textContent) || []; } catch (e) { /* 지역 목록이 없으면 제안하지 않음 */ }
+    const q = list.length && DJ.condQuery ? DJ.condQuery(Object.assign({}, S, { gus: [], stn: 0 })) : "";
+    if (!q || !rg.length) { U.hide(host); return; }
+    U.show(host, { id: "fd", title: S.budget > 0 ? "비슷한 가격대, 다른 지역도 볼까요?" : "같은 조건으로, 다른 지역도 볼까요?", sub: "조건은 그대로 두고 지역만 바꿔서 열어요. 구와 역까지 거리는 지역마다 달라서 뺐어요.",
+      links: rg.slice(0, 3).map(g => ({ href: g.url + "finder.html?" + q + "#results", label: g.name + "에서 보기" })) });
   }
   // 결과가 없을 때: 어떤 조건을 빼면 몇 곳이 되는지 보여주고 바로 뺄 수 있게
   function relax() {

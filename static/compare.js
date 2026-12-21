@@ -50,6 +50,17 @@
     return b;
   }
 
+  // 언더레이(비교 끝): 결과 맨 아래에 깔아 둔 다음 제안. 실제 링크 하나(받은 코스 화면: 열어 보기만 하고 '내 코스로 저장'을 눌러야 저장), 이미 코스에 다 들어 있으면 안 보임
+  function cmpUnderlay(cs, d, host) {
+    const U = window.DJUnderlay;
+    if (!U || !host) return;
+    const withLoc = cs.filter(c => Number.isFinite(c.la) && Number.isFinite(c.ln));
+    const inCourse = new Set(DJ.courseStops ? DJ.courseStops(d).stops.map(c => c.s) : []);
+    if (withLoc.length < 2 || withLoc.every(c => inCourse.has(c.s))) { U.hide(host); return; }
+    U.show(host, { id: "cmp", title: "이 단지들, 주말 임장 순서로 모아둘까요?", sub: "가까운 순서로 정리한 코스를 열어 볼 수 있어요. 담기 전에는 아무것도 바뀌지 않아요.",
+      links: [{ href: (window.DJ_ROOT || "") + "course.html?c=" + withLoc.map(c => encodeURIComponent(c.s)).join(",") + "&m=walk", label: "임장 순서 보기" }] });
+  }
+
   // 비교 다음 단계: 이미 있는 기능(임장 코스 담기, 프로젝트)으로 이어 줍니다. 누르기 전에는 아무것도 바꾸거나 이동하지 않습니다.
   //  · 코스로 보내려면 위치가 있는 단지 2곳 이상 · 코스에 넣은 뒤에는 관심 화면의 코스로 (첫 단지 길찾기가 거기 있음)
   function nextStep(cs) {
@@ -349,7 +360,9 @@
         // 폰: 표를 다 본 뒤에도 바로 누를 수 있게 같은 버튼을 표 설명 뒤에 한 번 더(맨 위 것은 스크롤하면 올라가 사라짐). 데스크톱에서는 숨김
     const endNext = el("div", "cmp-next-end"), endBtn = courseButton(cs);
     if (endBtn) endNext.append(endBtn);
-out.append(deckOf(cs), diffsOf(cs), fieldOf(cs), verdict, myFit(cs), picksPanel(cs) || "", scrollHint, wrap, moreBtn, el("p", "muted center small", "강조한 칸은 해당 항목에서 상대적으로 유리한 값입니다. 점수·세대수는 높을수록, 거리는 가까울수록 표시하며 가격에는 우열 표시를 붙이지 않습니다. 내 예산과 생활 조건을 함께 살펴보세요."), cards, endNext);
+    const ul = el("aside", "underlay"); ul.hidden = true; ul.setAttribute("aria-live", "off");   // 결과가 다시 그려질 때 읽어 주는 영역 안이라 이 칸만 따로 안 읽음
+out.append(deckOf(cs), diffsOf(cs), fieldOf(cs), verdict, myFit(cs), picksPanel(cs) || "", scrollHint, wrap, moreBtn, el("p", "muted center small", "강조한 칸은 해당 항목에서 상대적으로 유리한 값입니다. 점수·세대수는 높을수록, 거리는 가까울수록 표시하며 가격에는 우열 표시를 붙이지 않습니다. 내 예산과 생활 조건을 함께 살펴보세요."), cards, endNext, ul);
+    cmpUnderlay(cs, d, ul);
     out.classList.remove("pop"); void out.offsetWidth; out.classList.add("pop");
     // 공유: 같은 비교를 여는 링크와 등급 카드를 나란히 그린 그림 카드 (공유 시트, sharekit.js)
     shareBtn.onclick = () => {
