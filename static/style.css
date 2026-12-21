@@ -6644,3 +6644,17 @@ html[data-mg-pre="more"] [data-mg]:not([data-mg="more"]) { display: none !import
   body.cmp-ready .vs-result > .cmp-next-end .btn.primary::after { content: "›"; margin-left: auto; font-size: 24px; }
 }
 @media (min-width: 720px) { .cmp-next-end { display: none; } }
+
+/* V10-D 내부 화면 통일(폰): 인트로의 큰 둥근 면·부드러운 그림자·남색 기운을 안쪽 화면에 맞춤. 전에는 큰 제목이 홈 28px/나머지 24px, 구역 제목 21px/18px, 카드 모서리 14·18·22px, 주 버튼 높이 44·56px 로 제각각이었음. 글자 내용·순서는 그대로이고 크기·모서리·그림자만 하나로 모음. 앞 블록의 `body:is([data-page=…])` 규칙과 같은 무게로 겨루도록 `body[data-page]` 를 앞에 붙임. 데스크톱은 손대지 않음 */
+@media (max-width: 720px) {
+  :root { --u-r: 24px; --u-btn-r: 16px; --u-sh: 0 1px 1px rgba(24, 40, 72, .04), 0 6px 16px -6px rgba(24, 40, 72, .10), 0 18px 32px -16px rgba(24, 40, 72, .12); }
+  body[data-page] .page-hero h1, body[data-page] .page-hero.lean h1, body[data-page] .ac-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -.035em; line-height: 1.25; }
+  body[data-page] .panel h2, body[data-page] .panel-head h2, body[data-page] .sv-top h2, body[data-page] .sv-res-title, body[data-page] .hc-sec-h h2, body[data-page] h2.ac-sec, body[data-page] .ac-sec h2 { font-size: 19px; font-weight: 800; letter-spacing: -.03em; }
+  body[data-page] .sv-qg h3, body[data-page] .panel h3 { font-size: 16px; font-weight: 800; }
+  body[data-page] .panel, body[data-page] .stat-strip, body[data-page] details.sv-adv, body[data-page] .sv-wait, body[data-page] .points, body[data-page] .pj-sidebar { border-radius: var(--u-r); box-shadow: var(--u-sh); border: 0; }
+  body[data-page] .btn.primary, body[data-page] .sv-quick-go { min-height: 56px; font-size: 17px; font-weight: 800; border-radius: var(--u-btn-r); }
+  body[data-page] .sv-opts > * { border-radius: 16px; }
+}
+@media (max-width: 720px) and (prefers-color-scheme: dark) {
+  :root { --u-sh: 0 1px 1px rgba(0, 0, 0, .25), 0 8px 18px -8px rgba(0, 0, 0, .55); }
+}
