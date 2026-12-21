@@ -4,7 +4,7 @@ import pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 CSS = (R / "static/style.css").read_text(encoding="utf8")
 JS = (R / "static/compare.js").read_text(encoding="utf8")
-SEG = CSS[CSS.index("/* V9-2"):]
+SEG = CSS[CSS.index("/* V9-2"):CSS.index("/* V10-D")] if "/* V10-D" in CSS else CSS[CSS.index("/* V9-2"):]   # 뒤에 붙는 새 블록(V10-D 이후)은 이 시험 범위 밖
 PHONE = SEG[SEG.index("@media (max-width: 719px)"):SEG.index("@media (min-width: 720px)")]
 DESK = SEG[SEG.index("@media (min-width: 720px)"):]
 
