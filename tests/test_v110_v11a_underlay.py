@@ -8,7 +8,7 @@ rd = lambda p: (R / p).read_text(encoding="utf8")
 UL, CMP, FD, FM = rd("static/underlay.js"), rd("static/compare.js"), rd("static/finder.js"), rd("static/field.js")
 CSS, SW = rd("static/style.css"), rd("static/sw.js")
 CMPH, FDH, APT = rd("templates/compare.html"), rd("templates/finder.html"), rd("templates/apt.html")
-BLK = CSS[CSS.index("/* V11-A"):]
+BLK = CSS[CSS.index("/* V11-A"):CSS.index("/* V11-C") if "/* V11-C" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 
 
 def test_part_is_plain_links_not_click_only_and_not_a_popup():
@@ -135,7 +135,7 @@ def test_service_worker_precaches_it_and_no_other_static_change():
 
 
 def test_block_is_last_phone_and_desktop_safe_tokens_only():
-    assert CSS.rstrip().endswith("}") and CSS.count("/* V11-A") == 1 and "/* V" not in BLK[10:]
+    assert CSS.rstrip().endswith("}") and CSS.count("/* V11-A") == 1 and "/* V" not in BLK[10:]   # 이 블록 안에 다른 블록 표시 없음
     for tok in ("var(--r-lg)", "var(--surface)", "var(--shadow)", "var(--muted)"):
         assert tok in BLK, tok
     assert "!important" not in BLK

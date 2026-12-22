@@ -1,3 +1,4 @@
+import re
 import json
 from pathlib import Path
 from djdex import cli
@@ -201,7 +202,7 @@ def test_intro_page_and_first_visit(tmp_path):
     hot = json.loads(intro.split("data-hot-json>")[1].split("</script>")[0])
     assert 1 <= len(hot) <= 5 and all({"d", "j", "t", "h", "n3"} <= set(h) for h in hot)
     assert [h["t"] for h in hot] == sorted((h["t"] for h in hot), reverse=True)
-    assert 'sessionStorage.setItem("dj-intro","1")' in intro and 'it-skip' not in intro and '건너뛰기' not in intro.split('<div class="ob" data-ob')[0] and intro.count('건너뛰기') == 1   # 예전 건너뛰기 링크는 없음. 시안 4번의 '지금은 건너뛰기'는 빠른 설정 창 안에만(E4)
+    assert 'sessionStorage.setItem("dj-intro","1")' in intro and 'it-skip' not in intro and '건너뛰기' not in re.sub(r'<div class="cg" data-cg.*?</button><button type="button" class="btn primary cg-next"', '', intro.split('<div class="ob" data-ob')[0], flags=re.S) and intro.count('건너뛰기') == 2 and '<button type="button" class="btn ghost cg-skip" data-cg-skip>건너뛰기</button>' in intro   # V11-C: 하나는 빠른 설정 창, 하나는 카드 읽는 법 안내의 건너뛰기(data-cg-skip). 예전 링크(it-skip)는 여전히 없음. 예전 건너뛰기 링크는 없음. 시안 4번의 '지금은 건너뛰기'는 빠른 설정 창 안에만(E4)
     # 첫 화면: 들어올 때마다 인트로로 (같은 창에서 이미 봤거나 로봇·사이트 안 이동 제외), 모든 화면 아래에 '서비스 소개'
     index = (out / "index.html").read_text(encoding="utf-8")
     assert 'location.replace("intro.html")' in index and "yeti" in index and 'sessionStorage.getItem("dj-intro")' in index
