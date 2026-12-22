@@ -117,24 +117,39 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
     <p class="it-kicker" data-reveal>카드 읽는 법</p>
     <h2 data-reveal>복잡한 아파트 정보,<br><em>카드 한 장</em>에</h2>
     <div class="it-ana-grid">
+      <div class="it-ana-left">
       <div class="it-ana-card" data-reveal>
         <a class="gcard g-{{ c2.grade }}" href="apt/{{ c2.slug }}.html" data-holo>
           <div class="gcard-head">
-            <span class="grade big g-{{ c2.grade }}">{{ c2.grade }}</span>
-            <div class="gcard-title"><strong>{{ c2.name }}</strong><span class="muted">{{ c2 | place }}{% if c2.build_year %} · {{ c2.build_year }}년{% endif %}</span></div>
-            <span class="gcard-score">{{ c2.index | score }}</span>
+            <span class="grade big g-{{ c2.grade }} ga-r" data-ga="grade">{{ c2.grade }}</span>
+            <div class="gcard-title ga-r"><strong>{{ c2.name }}</strong><span class="muted">{{ c2 | place }}{% if c2.build_year %} · {{ c2.build_year }}년{% endif %}</span></div>
+            <span class="gcard-score ga-r" data-ga="score">{{ c2.index | score }}</span>
           </div>
-          <div class="gstats">
+          <div class="gstats ga-r" data-ga="stats">
           {% for key, label, desc in stats[:4] %}{% set v = c2[key] %}
             <div class="gstat"><span class="gstat-name">{{ label }}</span>
               <span class="gbar"><span style="width: {{ 2 if v is nan else [v, 2] | max | round(1) }}%"></span></span>
               <span class="gstat-val">{{ v | score }}</span></div>
           {% endfor %}
           </div>
-          <div class="gcard-foot"><span>{{ "{:,}".format(meta.n_ranked) }}곳 중 {{ c2.rank }}위</span><span>84㎡ {{ c2.price_ref | eok }}</span></div>
+          <div class="gcard-foot ga-r" data-ga="foot"><span>{{ "{:,}".format(meta.n_ranked) }}곳 중 {{ c2.rank }}위</span><span>84㎡ {{ c2.price_ref | eok }}</span></div>
         </a>
         <span class="it-pin p1" aria-hidden="true">1</span><span class="it-pin p2" aria-hidden="true">2</span>
         <span class="it-pin p3" aria-hidden="true">3</span><span class="it-pin p4" aria-hidden="true">4</span>
+      </div>
+      {# 카드 읽는 법 형광펜 안내(static/card-guide.js): 카드 위에서 등급→종합 지수→막대→순위·가격을 차례로 짚음. 설명 글은 아래 1~4번 목록의 글을 그대로 읽어 옴(글자는 처음부터 문서에 있음). 자리는 처음부터 잡아 두어 눌러도 밀리지 않음 #}
+      <div class="cg" data-cg role="group" aria-label="카드 읽는 법 안내" data-cg-end="이렇게 읽으면 돼요.">
+        <div class="cg-idle" data-cg-idle>
+          <p class="cg-lead">카드 한 장 위에서 차례로 짚어 드려요. 어느 단계에서든 건너뛸 수 있어요.</p>
+          <button type="button" class="btn cg-start" data-cg-start>카드 읽는 법 보기</button>
+        </div>
+        <div class="cg-run" data-cg-run>
+          <div class="cg-top"><b class="cg-name" data-cg-name></b><span class="cg-n" data-cg-n aria-hidden="true"></span></div>
+          <p class="cg-text" data-cg-text aria-live="polite"></p>
+          <div class="cg-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="cg-btns"><button type="button" class="btn ghost cg-skip" data-cg-skip>건너뛰기</button><button type="button" class="btn primary cg-next" data-cg-next>다음</button></div>
+        </div>
+      </div>
       </div>
       <ol class="it-ana-list">
         <li data-reveal><b><i>1</i>등급</b><span>80점 이상은 S, 65점 이상은 A예요. 색으로 구분해요.</span></li>
@@ -358,4 +373,4 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 </div>
 {% endif %}
 {% endblock %}
-{% block scripts %}{% if not landing %}<script src="{{ root }}static/resume.js?v={{ v }}" defer></script><script src="{{ root }}static/onboard.js?v={{ v }}" defer></script>{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ root }}static/card-guide.js?v={{ v }}" defer></script>{% if not landing %}<script src="{{ root }}static/resume.js?v={{ v }}" defer></script><script src="{{ root }}static/onboard.js?v={{ v }}" defer></script>{% endif %}{% endblock %}
