@@ -73,7 +73,7 @@ def test_card_click_during_guide_goes_to_next_step_not_to_complex_page():
 def test_space_is_reserved_idle_and_running_share_the_same_grid_cell():
     assert ".cg > * { grid-area: 1 / 1; min-width: 0; }" in BLK
     assert '.cg[data-state="run"] .cg-idle, .cg:not([data-state="run"]) .cg-run { visibility: hidden; }' in BLK
-    assert "min-height: 6.4em" in BLK and "min-height: 29px" in BLK        # 글이 길어도·이름이 비어도 높이가 변하지 않음
+    assert "min-height: var(--cg-th, 4.8em)" in BLK and "min-height: 29px" in BLK        # 글이 길어도·이름이 비어도 높이가 변하지 않음(글 칸 높이는 가장 긴 문장 기준으로 fit 이 잼)
     assert "data-cg-run hidden" not in HTML and "<div class=\"cg-run\" data-cg-run>" in HTML
     assert 'html:not(.js) .cg { display: none; }' in BLK                   # 스크립트가 없으면 안내 칸 자체를 숨김(빈 칸 방지)
 
@@ -131,3 +131,16 @@ def test_copy_has_no_hype_and_uses_haeyo_tone():
     for t in ui + ["이렇게 읽으면 돼요."]:
         for bad in ("지금 안 하면", "놓치", "마감", "서두", "한정", "추천", "!"):
             assert bad not in t
+
+
+def test_buttons_are_centered_and_idle_layout_has_no_empty_band_under_the_button():
+    assert ".cg .btn { justify-content: center; text-align: center; }" in BLK        # inline-flex 버튼은 text-align 만으로는 글이 왼쪽에 붙음
+    assert ".cg-idle { display: flex; flex-direction: column; }" in BLK and ".cg-lead { margin: auto 0; padding-bottom: 12px;" in BLK
+
+
+def test_text_height_is_measured_from_the_longest_sentence_without_touching_the_live_region():
+    fit = JS[JS.index("function fit()"):JS.index('const hl = document.createElement("i")')]
+    assert 'm.removeAttribute("aria-live")' in fit and 'm.setAttribute("aria-hidden", "true")' in fit      # 복사본으로 잼: 스크린리더가 읽지 않음
+    assert "textEl.textContent" not in fit and "steps.forEach(s => { m.textContent = s.text; h = Math.max(h, m.scrollHeight); })" in fit
+    assert 'root.style.setProperty("--cg-th", h + "px")' in fit and "m.remove();" in fit
+    assert "document.fonts.ready.then(fit)" in JS and "requestAnimationFrame(fit)" in JS      # 글꼴이 늦게 와도·창 크기가 바뀌어도 다시 잼
