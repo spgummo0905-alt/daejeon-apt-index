@@ -27,6 +27,25 @@
   const steps = [...list].slice(0, 4).map((li, i) => ({ name: labelOf(li), text: li.querySelector("span").textContent.trim(), el: targets[i] }));
   steps.push({ name: "마무리", text: root.dataset.cgEnd || "이렇게 읽으면 돼요.", el: null });
 
+  // 글 칸 높이: 다섯 문장 중 가장 긴 것이 이 화면 폭에서 차지하는 높이로 맞춤 → 단계가 바뀌어도 밀리지 않으면서 빈 칸은 최소.
+  // 화면에 안 보이는 복사본으로 재므로 진행 중인 안내 글(aria-live)은 건드리지 않음
+  function fit() {
+    const w = textEl.getBoundingClientRect().width;
+    if (!w) return;
+    const m = textEl.cloneNode(false);
+    m.removeAttribute("data-cg-text"); m.removeAttribute("aria-live"); m.setAttribute("aria-hidden", "true");
+    m.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;min-height:0;width:" + w + "px";
+    textEl.parentNode.append(m);
+    let h = 0;
+    steps.forEach(s => { m.textContent = s.text; h = Math.max(h, m.scrollHeight); });
+    m.remove();
+    if (h) root.style.setProperty("--cg-th", h + "px");
+  }
+  fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  let fitRaf = 0;
+  addEventListener("resize", () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fit); });
+
   const hl = document.createElement("i"); hl.className = "cg-hl"; hl.setAttribute("aria-hidden", "true"); card.append(hl);
   let at = -1, running = false;
 

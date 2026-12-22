@@ -6676,13 +6676,15 @@ html:not(.js) .cg { display: none; }
 .cg { display: grid; margin-top: 18px; padding: 16px 18px; border-radius: var(--r-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .cg > * { grid-area: 1 / 1; min-width: 0; }
 .cg[data-state="run"] .cg-idle, .cg:not([data-state="run"]) .cg-run { visibility: hidden; }
-.cg-lead { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: var(--text-2); }
+.cg .btn { justify-content: center; text-align: center; }   /* 버튼 글자가 왼쪽에 붙어 오른쪽이 비어 보이던 것을 가운데로 */
+.cg-idle { display: flex; flex-direction: column; }
+.cg-lead { margin: auto 0; padding-bottom: 12px; font-size: 15px; line-height: 1.6; color: var(--text-2); }   /* 시작 화면: 글은 남는 자리의 가운데, 버튼은 진행 화면의 버튼과 같은 아래쪽 자리 */
 .cg-start { min-height: 48px; width: 100%; }
 .cg-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 29px; }   /* 시작 전에는 이름이 비어 높이 0 이 되므로 한 줄 높이를 미리 잡음(밀림 방지) */
 .cg-name { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
 .cg-n { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.cg-text { margin: 6px 0 0; min-height: 6.4em; font-size: 15px; line-height: 1.6; color: var(--text-2); }
-.cg-dots { display: flex; gap: 6px; margin: 10px 0 12px; }
+.cg-text { margin: 6px 0 0; min-height: var(--cg-th, 4.8em); font-size: 15px; line-height: 1.6; color: var(--text-2); }   /* 높이는 다섯 문장 중 가장 긴 것을 화면 폭에서 재어 맞춤(card-guide.js fit). 재기 전 기본값은 3줄 */
+.cg-dots { display: flex; gap: 6px; margin: 8px 0 12px; }
 .cg-dots i { flex: 1; height: 4px; border-radius: 2px; background: var(--border); transition: background var(--t-slow) var(--ease-out); }
 .cg-dots i.on { background: var(--accent); }
 .cg-btns { display: flex; gap: 8px; }
