@@ -40,7 +40,7 @@ def test_quick_main_button_is_56px_names_the_count_and_is_disabled_until_a_condi
 
 def test_advanced_fold_opens_when_an_advanced_condition_is_already_chosen_or_a_chip_points_to_it():
     js = _r("static/finder.js")
-    assert "if (adv && ADV.some(id => STEPS[idx(id)].on())) adv.open = true;" in js
+    assert "if (adv && !fromSearch && ADV.some(id => STEPS[idx(id)].on())) adv.open = true;" in js   # 저장된 자세한 조건이 있으면 펼침. 주소로 들고 온 조건(fromSearch)만 예외(V11-B)
     assert "if (adv && ADV.includes(step)) adv.open = true;" in js
     assert "S.step = Math.max(0, STEPS.findIndex(x => x.id === step))" in js                                               # 기존 칩 동작 유지
 

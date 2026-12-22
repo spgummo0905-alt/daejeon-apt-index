@@ -752,7 +752,9 @@
     if (!ALL.some(c => c.hl)) MUST.splice(MUST.findIndex(m => m.id === "flat"), 1);   // 언덕 자료가 없는 지역
     document.querySelectorAll("[data-sort]").forEach(x => { x.classList.toggle("active", x.dataset.sort === S.sort); x.setAttribute("aria-pressed", x.dataset.sort === S.sort); });
     const fromSearch = fromUrl();
-    if (adv && ADV.some(id => STEPS[idx(id)].on())) adv.open = true;   // 자세한 조건을 이미 골라 둔 사람에게는 펼쳐서 보여 줌
+    // 자세한 조건을 이미 골라 둔 사람에게는 펼쳐서 보여 줌. 단, 조건을 주소로 들고 온 사람(검색창·공유·지역 바꾸기 링크)은 결과를 보러 온 것이라 닫아 둠:
+    // 자료가 도착한 순간 이 상자가 56px→1257px 로 한꺼번에 펼쳐져 아래 결과가 1260px 밀려나던 것(화면 밀림 0.9). 조건은 결과 위 칩으로 보이고, 칩을 누르면 그 질문이 펼쳐짐
+    if (adv && !fromSearch && ADV.some(id => STEPS[idx(id)].on())) adv.open = true;
     changed();
     if (fromSearch) document.getElementById("results").scrollIntoView();
   }).catch(() => {   // 단지 목록을 못 받았을 때: 빈 화면 대신 안내와 다시 시도 (자동으로 조건을 지우지 않음)
