@@ -21,6 +21,33 @@
     });
     const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); const sec = secs.find(x => x.id === id); if (sec) { setOpen(sec, true); sec.scrollIntoView({ block: "start" }); } };
     fromHash(); addEventListener("hashchange", fromHash);
+
+    // 더 둘러보기 카드(폰): 닫힌 구역은 숨기고, 카드의 줄을 누르면 그 구역이 열림. 닫으면 카드로 돌아와 그 줄에 포커스
+    const hub = document.querySelector("[data-hm-more]");
+    if (hub) {
+      document.documentElement.classList.add("hm-hub");
+      const ids = [...hub.querySelectorAll("a[href^='#']")].map(a => a.getAttribute("href").slice(1));
+      const secOf = id => document.getElementById(id);
+      const isOpen = sec => sec.id === "list" ? sec.classList.contains("hm-open") : !sec.classList.contains("hm-closed");
+      hub.addEventListener("click", e => {
+        const a = e.target.closest && e.target.closest("a[href^='#']"); if (!a) return;
+        const sec = secs.find(x => x.id === a.getAttribute("href").slice(1));
+        if (sec) setOpen(sec, true);   // '전체 단지'는 home-fold.js 가 같은 클릭을 받아 펼침. 이동은 주소 이동이 맡음
+      });
+      const was = {}; ids.forEach(id => { const s = secOf(id); if (s) was[id] = isOpen(s); });
+      const obs = new MutationObserver(() => {
+        ids.forEach(id => {
+          const s = secOf(id); if (!s) return;
+          const now = isOpen(s);
+          if (was[id] && !now) {   // 열려 있던 구역을 접으면 구역이 사라지므로 카드로 돌아옴
+            hub.scrollIntoView({ block: "start", behavior: DJ.calm ? "auto" : "smooth" });
+            const a = hub.querySelector("a[href='#" + id + "']"); if (a) a.focus({ preventScroll: true });
+          }
+          was[id] = now;
+        });
+      });
+      ids.forEach(id => { const s = secOf(id); if (s) obs.observe(s, { attributes: true, attributeFilter: ["class"] }); });
+    }
   })();
   // 관심 단지·최근 본 단지 줄 (이 브라우저에만 남는 목록)
   const strip = (slugs, sec, box) => {
