@@ -6750,3 +6750,9 @@ html:not(.js) .cg { display: none; }
 @media (max-width: 340px) {
   #favs.fav-wait { min-height: calc(var(--fav-n, 1) * 181px + (var(--fav-n, 1) - 1) * 12px); }
 }
+
+/* V14-A S등급 금색 글자 대비(폰, 밝은 화면): 흰 카드 위 종합 지수 숫자(#d9b45a)가 1.98:1 이라 큰 글자 기준 3:1 에 못 미쳤음(접근성 검사 위반). 같은 금색 계열의 더 진한 #8f6a14 로 4.95:1. 어두운 화면(7.17:1)·큰 화면·다른 등급은 그대로. */
+@media (max-width: 720px) and (prefers-color-scheme: light) {
+  body[data-page="apt"] .mc.g-S .mc-score strong { -webkit-text-fill-color: #8f6a14; color: #8f6a14; }
+  body[data-page="apt"] .mc.g-S .mc-gems { color: #8f6a14; }
+}
