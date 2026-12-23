@@ -6756,3 +6756,6 @@ html:not(.js) .cg { display: none; }
   body[data-page="apt"] .mc.g-S .mc-score strong { -webkit-text-fill-color: #8f6a14; color: #8f6a14; }
   body[data-page="apt"] .mc.g-S .mc-gems { color: #8f6a14; }
 }
+
+/* V15-A 거래 내역 표 칸(단지 페이지)을 키보드로 짚을 수 있게 하면서, 초점 표시를 다른 버튼들과 같은 굵은 파란 테두리로(기본은 1px 로 얇았음). 안쪽으로 그려 칸 가장자리에 잘리지 않음. 마우스·터치로 누를 때는 보이지 않음(:focus-visible). */
+#trades .table-wrap:focus-visible { outline: 3px solid #2f6fe4; outline-offset: -3px; }

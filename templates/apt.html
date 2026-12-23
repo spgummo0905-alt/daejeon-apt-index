@@ -595,7 +595,8 @@ if(s.budget>0&&hb){var f=document.querySelector("[data-mc-fit]");if(f){f.hidden=
     {% for a in area_types %}<button type="button" class="chip" data-area="{{ a.key }}" data-n="{{ a.ns | join(',') }}"{% if not a.ns[0] %} hidden{% endif %}>{{ ar(c, a.a) }} <span class="cnt">{{ a.ns[0] }}</span></button>{% endfor %}
   </div>
   {% endif %}
-  <div class="table-wrap">
+  {# 폭 320px 처럼 아주 좁은 폰에서는 표가 옆으로 밀어야 보임: 키보드·보조기기도 이 칸에 초점을 줄 수 있게 함(pricechart.js 의 표 칸과 같은 방식) #}
+  <div class="table-wrap" tabindex="0" role="region" aria-label="최근 거래 표(옆으로 밀어서 보기)">
   <table class="trades" data-trades data-page="15">
     <thead><tr><th>계약일</th><th>{{ "면적(전용)" if c.sup else "면적" }}</th><th>층</th><th data-price-h>거래가</th><th>비고</th></tr></thead>
     <tbody data-k="s">
