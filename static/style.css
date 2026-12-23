@@ -6697,3 +6697,35 @@ html:not(.js) .cg { display: none; }
 .cg-on .ga-r { transition: opacity var(--t-slow) var(--ease-out); }
 .cg-on:not(.cg-all) .ga-r:not(.ga-cur) { opacity: .35; }
 @media (prefers-reduced-motion: reduce) { .cg-hl, .cg-on .ga-r, .cg-dots i { transition: none; } }
+
+/* V12-A 홈(폰) 정리: ① 카드 모양을 24px·같은 그림자로 맞춤(얇은 띠는 16px) ② '최근 눈여겨본 집' 빈 카드를 점선 상자에서 같은 흰 카드로 ③ 접이식 큰 카드 다섯 개를 '더 둘러보기' 한 카드의 줄로 모음. 구역·자료는 그대로이고 폰에서 닫힌 구역만 숨김(큰 화면·스크립트 없음은 그대로). 값은 V10-D 의 --u-r·--u-sh 를 씀. */
+.mk-more { display: none; }
+@media (max-width: 719px) {
+  html.hm-hub .mk-more { display: block; margin: 24px 0 0; padding: 20px 4px 8px; border-radius: var(--u-r, 24px); background: var(--surface); box-shadow: var(--u-sh); }
+  html.hm-hub body[data-page="index"] nav.jump { display: none; }
+  html.hm-hub .hm-fold.hm-closed, html.hm-hub #list:not(.hm-open) { display: none; }
+  .mk-more h2 { margin: 0 0 4px; padding: 0 16px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+  .mk-more ul { list-style: none; margin: 0; padding: 0; }
+  .mk-more li + li { margin: 0 12px; border-top: 1px solid var(--border); }
+  .mk-more a { display: flex; align-items: center; gap: 12px; min-height: 68px; margin: 0 12px; padding: 10px 4px; border-radius: 12px; color: inherit; text-decoration: none; transition: background var(--t-fast) var(--ease-out); }
+  .mk-more li + li a { margin: 0; }
+  .mk-more a:active { background: var(--chip); }
+  .mk-more a:focus-visible { outline: 3px solid #2f6fe4; outline-offset: -2px; }
+  .mk-t { display: grid; flex: 1; min-width: 0; gap: 2px; }
+  .mk-t b { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+  .mk-t small { font-size: 14px; line-height: 1.45; color: var(--text-2); }
+  .mk-more i { flex: 0 0 auto; width: 10px; height: 10px; margin-right: 6px; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: rotate(45deg); }
+}
+@media (max-width: 720px) {
+  body[data-page="index"] .ob-banner { border-radius: 16px; box-shadow: var(--u-sh); }
+  body[data-page="index"] .hc-cond:not([hidden]), body[data-page="index"] .hcc-list { border-radius: var(--u-r, 24px); box-shadow: var(--u-sh); }
+  body[data-page="index"] .roof-strip { border-radius: 16px; }
+  body[data-page="index"] .hc-empty { align-items: stretch; gap: 0; min-height: 0; padding: 18px 20px; background: var(--surface); border: 0; border-radius: var(--u-r, 24px); box-shadow: var(--u-sh); text-align: left; }
+  body[data-page="index"] .hc-empty b { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+  body[data-page="index"] .hc-empty span { margin-top: 4px; font-size: 14px; line-height: 1.5; }
+  body[data-page="index"] .hc-empty a { align-self: stretch; justify-content: space-between; min-height: 48px; margin-top: 10px; padding: 0 16px; border-radius: 16px; background: #14231e; color: #c6f432; font-weight: 800; }
+  body[data-page="index"] .hc-empty a::after { content: "→"; }
+}
+@media (max-width: 720px) and (prefers-color-scheme: dark) {
+  body[data-page="index"] .hc-empty a { background: #c6f432; color: #14231e; }
+}

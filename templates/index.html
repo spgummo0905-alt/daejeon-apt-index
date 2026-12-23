@@ -212,6 +212,18 @@ try {
 </section>
 {% endif %}
 
+{# V12-A 더 둘러보기(폰): 아래 다섯 구역(전체 단지·동네 온도·입주 물량·구별 비교·입지 대비 가격)은 폰에서 한 카드의 줄로 모아 보이고, 줄을 누르면 그 구역이 열림(home.js). 요약 글은 이 페이지 자료에서 그대로 가져옴. 큰 화면·스크립트 없음에서는 보이지 않고 구역은 그대로 펼쳐져 있음 #}
+<section class="mk-more" id="more" data-hm-more aria-labelledby="mk-h">
+  <h2 id="mk-h">더 둘러보기</h2>
+  <ul>
+    <li><a href="#list"><span class="mk-t"><b>전체 단지</b><small>{{ "{:,}".format(meta.n_complexes) }}곳 · 열 이름을 눌러 정렬해요</small></span><i aria-hidden="true"></i></a></li>
+    {% if board %}{% set _h = board.hot[0] if board.hot else none %}<li><a href="#heat"><span class="mk-t"><b>동네 온도</b><small>{% if _h and _h.chg is not none %}최근 거래 흐름이 가장 강한 동네 · {{ _h.dong }} {{ '%+.1f%%' % _h.chg }}{% else %}동네별 가격 변화와 거래량을 비교해요{% endif %}</small></span><i aria-hidden="true"></i></a></li>{% endif %}
+    {% if movein %}<li><a href="#movein"><span class="mk-t"><b>입주 예정 물량</b><small>{{ movein.head }}</small></span><i aria-hidden="true"></i></a></li>{% endif %}
+    <li><a href="#world"><span class="mk-t"><b>{{ unit }}별 비교</b><small>{{ region }} {{ gu_stats | length }}개 {{ unit }}의 가격과 지수를 비교해요</small></span><i aria-hidden="true"></i></a></li>
+    {% if value_list %}<li><a href="#value"><span class="mk-t"><b>입지 대비 가격이 낮은 단지</b><small>{{ value_list | length }}곳 · 입지는 중간 이상, 가격은 중간 이하</small></span><i aria-hidden="true"></i></a></li>{% endif %}
+  </ul>
+</section>
+
 {# 검색·정렬이 되는 전체 단지 목록은 지도 바로 뒤(예전엔 맨 아래, 모바일 약 8,300px). 동네 온도 이하 구역은 그 뒤 #}
 <section id="list" class="panel">
   <div class="panel-head"><h2>전체 단지</h2><p class="muted">열 이름을 누르면 정렬 기준이 바뀝니다.</p></div>

@@ -6,7 +6,7 @@ import re
 R = pathlib.Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding="utf8")
 JS, HTML, CSS, SW = rd("static/card-guide.js"), rd("templates/intro.html"), rd("static/style.css"), rd("static/sw.js")
-BLK = CSS[CSS.index("/* V11-C"):]
+BLK = CSS[CSS.index("/* V11-C"):CSS.index("/* V12-A") if "/* V12-A" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 LIST = HTML[HTML.index('class="it-ana-list"'):HTML.index("</ol>", HTML.index('class="it-ana-list"'))]
 CG = HTML[HTML.index("data-cg role="):HTML.index("</div>\n      </div>\n      <ol")]
 
