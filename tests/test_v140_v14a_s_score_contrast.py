@@ -9,7 +9,7 @@ sys.path.insert(0, str(R))
 from djdex import critical_css as cc
 
 CSS = (R / "static/style.css").read_text(encoding="utf8")
-BLK = CSS[CSS.index("/* V14-A"):]
+BLK = CSS[CSS.index("/* V14-A"):CSS.index("/* V15-A") if "/* V15-A" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 
 
 def lum(h):
