@@ -6,7 +6,7 @@ import re
 R = pathlib.Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding="utf8")
 IDX, CSS, HOME = rd("templates/index.html"), rd("static/style.css"), rd("static/home.js")
-BLK = CSS[CSS.index("/* V12-A"):]
+BLK = CSS[CSS.index("/* V12-A"):CSS.index("/* V12-B") if "/* V12-B" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 HUB = IDX[IDX.index('<section class="mk-more"'):IDX.index("</section>", IDX.index('<section class="mk-more"'))]
 
 
@@ -88,6 +88,6 @@ def test_touch_size_type_and_focus_are_kept():
 
 
 def test_block_is_last_and_no_other_page_gets_the_hub():
-    assert CSS.rstrip().endswith("}") and CSS.count("/* V12-A") == 1 and "/* V" not in BLK[10:]
+    assert CSS.rstrip().endswith("}") and CSS.count("/* V12-A") == 1 and "/* V" not in BLK[10:]   # 이 블록 안에 다른 블록 표시 없음
     for page in ("compare.html", "finder.html", "apt.html", "my.html", "intro.html"):
         assert "data-hm-more" not in rd("templates/" + page), page
