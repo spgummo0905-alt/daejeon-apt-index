@@ -6740,3 +6740,13 @@ html:not(.js) .cg { display: none; }
   body[data-page="index"] .hero-main .roof-strip { margin-top: 16px; }
   body[data-page="index"] .stat-strip { margin-top: 16px; }
 }
+
+/* V13-A 화면이 그려진 뒤 모양이 바뀌며 밀리던 두 곳(폰): ① 단지 페이지: 위치 지도·거리 줄이 처음엔 펼쳐진 채 그려졌다가 1.8초 뒤 스크립트(cardgen.js)가 접으면서 아래가 330px 끌려 올라갔음(밀림 0.19~0.25). '입지 보기' 버튼이 있고 스크립트가 켜진 폰에서는 처음부터 접어서 그림(같은 조건, 같은 글·값). ② MY 관심 단지: 칸 높이를 3곳 기준(305px)으로 잡아 1곳이어도 카드가 세로로 늘어나 속이 비었음 → 저장된 개수만큼만 잡고 카드는 늘이지 않음. 아래 '기록' 카드와 붙어 있던 간격(0)도 16px 로. */
+@media (max-width: 719px) {
+  html.js .pb:has([data-loc-toggle]) .mc:not(.loc-open) :is(.mc-lochead, .mc-art, .mc-locline, .mc-fac, .mc-fnote, .mc-key, .mc-strip) { display: none; }
+  #favs.fav-wait { align-content: start; min-height: calc(var(--fav-n, 1) * 139px + (var(--fav-n, 1) - 1) * 12px); }
+  body[data-page="my"] #account { margin-top: 16px; }
+}
+@media (max-width: 340px) {
+  #favs.fav-wait { min-height: calc(var(--fav-n, 1) * 181px + (var(--fav-n, 1) - 1) * 12px); }
+}
