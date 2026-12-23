@@ -12,7 +12,7 @@ from djdex import critical_css as cc
 
 rd = lambda p: (R / p).read_text(encoding="utf8")
 CSS, MY, APT, JS = rd("static/style.css"), rd("templates/my.html"), rd("templates/apt.html"), rd("static/cardgen.js")
-BLK = CSS[CSS.index("/* V13-A"):]
+BLK = CSS[CSS.index("/* V13-A"):CSS.index("/* V14-A") if "/* V14-A" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 FOLD = 'html.js .pb:has([data-loc-toggle]) .mc:not(.loc-open) :is(.mc-lochead, .mc-art, .mc-locline, .mc-fac, .mc-fnote, .mc-key, .mc-strip) { display: none; }'
 
 

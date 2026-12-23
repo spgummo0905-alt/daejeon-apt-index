@@ -891,6 +891,8 @@
   "theadth",
   "tr.offtd",
   "tr.strucktd",
-  "@media(max-width:719px)⟩html.js.pb:has([data-loc-toggle]).mc:not(.loc-open):is(.mc-lochead,.mc-art,.mc-locline,.mc-fac,.mc-fnote,.mc-key,.mc-strip)"
+  "@media(max-width:719px)⟩html.js.pb:has([data-loc-toggle]).mc:not(.loc-open):is(.mc-lochead,.mc-art,.mc-locline,.mc-fac,.mc-fnote,.mc-key,.mc-strip)",
+  "@media(max-width:720px)and(prefers-color-scheme:light)⟩body[data-page=\"apt\"].mc.g-S.mc-gems",
+  "@media(max-width:720px)and(prefers-color-scheme:light)⟩body[data-page=\"apt\"].mc.g-S.mc-scorestrong"
  ]
 }
