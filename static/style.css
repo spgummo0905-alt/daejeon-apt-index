@@ -6729,3 +6729,14 @@ html:not(.js) .cg { display: none; }
 @media (max-width: 720px) and (prefers-color-scheme: dark) {
   body[data-page="index"] .hc-empty a { background: #c6f432; color: #14231e; }
 }
+
+/* V12-B 홈(폰) 세로 간격 정리: 카드와 띠 사이 간격이 18·22·20·12·28·24px 로 제각각이던 것을 두 가지로 모음. 제목이 붙는 구역(최근 거래 단지·최근 눈여겨본 집·더 둘러보기) 앞은 24px, 띠·통계 카드가 이어지는 곳은 16px. 카드 안쪽·글·자료는 그대로. */
+@media (max-width: 720px) {
+  body[data-page="index"] .hcc-recent { margin-top: 24px; }
+  body[data-page="index"] .hc-home { margin-top: 0; }
+  body[data-page="index"] .hc-home .hc-sec-h { margin-top: 24px; }
+  body[data-page="index"] .hero-main { padding-bottom: 0; }
+  body[data-page="index"] .hero-main .ticker { margin-top: 16px; }
+  body[data-page="index"] .hero-main .roof-strip { margin-top: 16px; }
+  body[data-page="index"] .stat-strip { margin-top: 16px; }
+}
