@@ -890,6 +890,7 @@
   "th,td",
   "theadth",
   "tr.offtd",
-  "tr.strucktd"
+  "tr.strucktd",
+  "@media(max-width:719px)⟩html.js.pb:has([data-loc-toggle]).mc:not(.loc-open):is(.mc-lochead,.mc-art,.mc-locline,.mc-fac,.mc-fnote,.mc-key,.mc-strip)"
  ]
 }

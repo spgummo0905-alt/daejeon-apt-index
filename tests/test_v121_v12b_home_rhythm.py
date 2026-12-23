@@ -4,7 +4,7 @@ import re
 
 R = pathlib.Path(__file__).resolve().parent.parent
 CSS = (R / "static/style.css").read_text(encoding="utf8")
-BLK = CSS[CSS.index("/* V12-B"):]
+BLK = CSS[CSS.index("/* V12-B"):CSS.index("/* V13-A") if "/* V13-A" in CSS else len(CSS)]   # 뒤에 붙는 새 블록은 이 시험 범위 밖
 
 
 def test_two_gap_sizes_only_24_for_titled_sections_and_16_for_strips():
