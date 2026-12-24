@@ -93,7 +93,7 @@ try {
       <section class="gate" data-gate-compare aria-labelledby="gate-compare">
         <span class="gate-ic" aria-hidden="true"><svg class="ic"><use href="#i-compare"/></svg></span>
         <p class="gate-k">비교</p>
-        <h2 id="gate-compare">마음에 둔 단지,<br>나란히 견줘 볼까요?</h2>
+        <h2 id="gate-compare">마음에 둔 단지,<br> 나란히 견줘 볼까요?</h2>
         <p data-gc-desc>가격·입지·수익률을 같은 기준으로 최대 4곳까지.</p>
         <a class="gate-btn" href="compare.html" data-gc-btn><span data-gc-label>단지 비교하기</span></a>
       </section>
@@ -101,7 +101,7 @@ try {
       <section class="gate gold" data-gate-visit aria-labelledby="gate-visit">
         <span class="gate-ic" aria-hidden="true"><svg class="ic"><use href="#i-route"/></svg></span>
         <p class="gate-k" data-gv-k>임장 준비</p>
-        <h2 id="gate-visit" data-gv-h>가 볼 단지,<br>한 화면에 모아 둘까요?</h2>
+        <h2 id="gate-visit" data-gv-h>가 볼 단지,<br> 한 화면에 모아 둘까요?</h2>
         <p data-gv-desc>모으고, 비교하고, 다녀온 기록까지 한곳에서.</p>
         <a class="gate-btn" href="projects.html" data-gv-btn><span data-gv-label>임장 준비 열기</span></a>
       </section>
@@ -218,10 +218,16 @@ try {
   <ul>
     <li><a href="#list"><span class="mk-t"><b>전체 단지</b><small>{{ "{:,}".format(meta.n_complexes) }}곳 · 열 이름을 눌러 정렬해요</small></span><i aria-hidden="true"></i></a></li>
     {% if board %}{% set _h = board.hot[0] if board.hot else none %}<li><a href="#heat"><span class="mk-t"><b>동네 온도</b><small>{% if _h and _h.chg is not none %}최근 거래 흐름이 가장 강한 동네 · {{ _h.dong }} {{ '%+.1f%%' % _h.chg }}{% else %}동네별 가격 변화와 거래량을 비교해요{% endif %}</small></span><i aria-hidden="true"></i></a></li>{% endif %}
+  </ul>
+  {# 힉의 법칙: 자주 쓰는 두 줄만 먼저, 나머지 분석은 한 단계 낮춰 접어 둠. 링크는 문서에 그대로 있고(닫힌 상태에서도 크롤러가 읽음) 펼치는 줄이 눈에 띔 #}
+  {% set _xn = 1 + (1 if movein else 0) + (1 if value_list else 0) %}
+  <details class="mk-extra"><summary><b>더 많은 분석 {{ _xn }}가지 보기</b></summary>
+  <ul>
     {% if movein %}<li><a href="#movein"><span class="mk-t"><b>입주 예정 물량</b><small>{{ movein.head }}</small></span><i aria-hidden="true"></i></a></li>{% endif %}
     <li><a href="#world"><span class="mk-t"><b>{{ unit }}별 비교</b><small>{{ region }} {{ gu_stats | length }}개 {{ unit }}의 가격과 지수를 비교해요</small></span><i aria-hidden="true"></i></a></li>
     {% if value_list %}<li><a href="#value"><span class="mk-t"><b>입지 대비 가격이 낮은 단지</b><small>{{ value_list | length }}곳 · 입지는 중간 이상, 가격은 중간 이하</small></span><i aria-hidden="true"></i></a></li>{% endif %}
   </ul>
+  </details>
 </section>
 
 {# 검색·정렬이 되는 전체 단지 목록은 지도 바로 뒤(예전엔 맨 아래, 모바일 약 8,300px). 동네 온도 이하 구역은 그 뒤 #}
@@ -258,10 +264,10 @@ try {
     <thead><tr>
       <th data-sort="num">순위</th>
       <th data-sort="text" class="col-name">단지</th>
-      <th data-sort="num" class="sorted-desc">지수</th>
+      <th data-sort="num" class="th-key sorted-desc">지수</th>
       <th data-sort="text" class="col-place">위치</th>
       <th data-sort="num" class="col-year">준공</th>
-      <th data-sort="num">{{ ref_area }}㎡ 기준 가격</th>
+      <th data-sort="num" class="th-key">{{ ref_area }}㎡ 기준 가격</th>
       {% for n in years %}<th data-sort="num">{{ n }}년 수익률</th>{% endfor %}
       <th data-sort="num">입지</th>
     </tr></thead>

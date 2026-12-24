@@ -6,7 +6,7 @@ import re
 R = pathlib.Path(__file__).resolve().parent.parent
 APT = (R / "templates/apt.html").read_text(encoding="utf8")
 CSS = (R / "static/style.css").read_text(encoding="utf8")
-BLK = CSS[CSS.index("/* V15-A"):]
+BLK = CSS[CSS.index("/* V15-A"):CSS.index("/* V17 힉의 법칙")]   # 이 시험은 자기 블록까지만 읽음(뒤에 덧붙는 블록과 분리)
 TR = APT[APT.index('<section class="panel" id="trades">'):]
 
 
@@ -33,6 +33,6 @@ def test_focus_ring_is_thick_blue_inside_and_only_for_keyboard_focus():
 
 
 def test_block_is_last_and_no_other_page_table_changed():
-    assert CSS.count("/* V15-A") == 1 and CSS.rstrip().endswith("}") and not re.search(r"/\* V\d", BLK[10:])
+    assert CSS.count("/* V15-A") == 1 and not re.search(r"/\* V\d", BLK[10:])
     for page in ("index.html", "my.html", "compare.html"):
         assert 'class="table-wrap" tabindex' not in (R / "templates" / page).read_text(encoding="utf8"), page

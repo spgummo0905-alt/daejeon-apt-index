@@ -6759,3 +6759,45 @@ html:not(.js) .cg { display: none; }
 
 /* V15-A 거래 내역 표 칸(단지 페이지)을 키보드로 짚을 수 있게 하면서, 초점 표시를 다른 버튼들과 같은 굵은 파란 테두리로(기본은 1px 로 얇았음). 안쪽으로 그려 칸 가장자리에 잘리지 않음. 마우스·터치로 누를 때는 보이지 않음(:focus-visible). */
 #trades .table-wrap:focus-visible { outline: 3px solid #2f6fe4; outline-offset: -3px; }
+
+/* V17 힉의 법칙: 버튼 위계 정리(디자인 토큰 안에서 크기·색·굵기만. 새 색·새 컴포넌트·삭제 없음. 링크와 데이터는 문서에 그대로)
+   ① 홈 큰 화면 입구 3개: '찾기'(처음 온 사람의 첫 걸음, 하던 일이 있으면 app.js 가 '이어서 하기'로 옮김)만 행동색 채움 버튼, 나머지 둘은 설명을 줄이고 글자 버튼으로 한 단계 낮춤 */
+.gate-main .gate-btn { justify-content: center; min-height: 52px; margin-top: 10px; padding: 0 22px; border-radius: var(--r-md); background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.gate:not(.gate-main) { padding: 12px 18px; }
+.gate:not(.gate-main) .gate-ic { width: 40px; height: 40px; }
+.gate:not(.gate-main) .gate-ic .ic { width: 22px; height: 22px; }
+.gate:not(.gate-main) h2 { font-size: 18px; font-weight: 700; }
+.gate:not(.gate-main) > p:not(.gate-k) { display: none; }   /* 낮춘 입구는 제목+글자 버튼 한 줄로(문구는 문서에 그대로 있어 읽힘) */
+.gate:not(.gate-main) h2 br { display: none; }
+.gate:not(.gate-main) .gate-btn { margin-top: 0; }
+.gate:not(.gate-main) .gate-btn { min-height: 44px; font-size: 16px; font-weight: 600; }
+/* ② 홈(폰) '맞춤 설정 이어하기'는 테두리 버튼으로: 같은 화면의 '조건 정하기'(라임 채움)가 으뜸이 되게 */
+@media (max-width: 720px) {
+  body[data-page="index"] .ob-bn-go { background: transparent; color: #0f3d33; box-shadow: inset 0 0 0 2px #133f36; font-weight: 700; }
+  body[data-page="index"] .ob-bn-go * { color: inherit; }
+}
+@media (max-width: 720px) and (prefers-color-scheme: dark) {
+  body[data-page="index"] .ob-bn-go { background: transparent; color: #d7f1e6; box-shadow: inset 0 0 0 2px #59e3ad; }
+}
+/* ③ 더 둘러보기(폰): 자주 쓰는 두 줄은 그대로, 나머지 분석은 '더 많은 분석 N가지 보기' 안에(닫혀 있어도 링크는 문서에 있음). 펼치는 줄은 행동색 글자 + 굵게 */
+@media (max-width: 719px) {
+  html.hm-hub .mk-extra { margin: 0; }
+  html.hm-hub .mk-extra > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin: 0 12px; padding: 0 4px; border-top: 1px solid var(--border); color: var(--accent); font-size: 16px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; }
+  html.hm-hub .mk-extra > summary::-webkit-details-marker { display: none; }
+  html.hm-hub .mk-extra > summary::after { content: ""; flex: 0 0 auto; width: 10px; height: 10px; margin-right: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+  html.hm-hub .mk-extra[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+  html.hm-hub .mk-extra > summary:focus-visible { outline: 3px solid #2f6fe4; outline-offset: -2px; border-radius: 12px; }
+  html.hm-hub .mk-extra a { min-height: 56px; }
+  html.hm-hub .mk-extra .mk-t b { font-size: 15px; font-weight: 700; }
+  html.hm-hub .mk-extra li:first-child { margin: 0 12px; border-top: 1px solid var(--border); }
+  html.hm-hub .mk-extra li:first-child a { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) { html.hm-hub .mk-extra > summary::after { transition: none; } }
+/* ④ 전체 단지 표: 처음 온 사람에게 필요한 '지수'와 '기준 가격' 머리글만 또렷하게(굵게 + ↕ 표시). 나머지 열도 전처럼 눌러 정렬되고 열·데이터는 그대로 */
+#complex-table th[data-sort]:not(.th-key) { font-weight: 500; }
+#complex-table th.th-key { font-weight: 800; }
+#complex-table th.th-key:not(.sorted-asc):not(.sorted-desc)::after { content: " ↕" / ""; opacity: .65; }
+/* ⑤ 단지 상세(폰): '입지 보기'(이 화면 안에서 펼침)와 '다른 집과 비교'(다른 화면으로 이동) 중 비교를 한 단계 낮춤. 터치 칸은 56px 그대로 */
+@media (max-width: 719px) {
+  body[data-page="apt"] .apt-tile-cmp { background: transparent; box-shadow: none; color: var(--text-2); font-weight: 500; }
+}

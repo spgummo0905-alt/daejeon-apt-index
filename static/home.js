@@ -41,7 +41,7 @@
           const now = isOpen(s);
           if (was[id] && !now) {   // 열려 있던 구역을 접으면 구역이 사라지므로 카드로 돌아옴
             hub.scrollIntoView({ block: "start", behavior: DJ.calm ? "auto" : "smooth" });
-            const a = hub.querySelector("a[href='#" + id + "']"); if (a) a.focus({ preventScroll: true });
+            const a = hub.querySelector("a[href='#" + id + "']"); if (a) { const d = a.closest("details"); if (d) d.open = true; a.focus({ preventScroll: true }); }
           }
           was[id] = now;
         });
