@@ -96,8 +96,39 @@
       reset();
     });
 
+    // 정렬하면 행이 새 자리로 미끄러지듯 이동(FLIP): 정렬 전 위치를 재 두고, 정렬 뒤 새 위치와의 차이만큼 되돌려 놓았다가 제자리로 보냄.
+    // - 화면(위아래 25% 여유 포함)에 걸친 행만 움직이고 최대 MOVE_MAX 줄. 나머지는 즉시 배치. 수백 줄에 애니메이션을 걸면 버벅이기 때문
+    // - 정렬 전엔 화면 근처가 아니었는데 새로 화면에 들어온 행은 옆에서 오는 대신 투명→불투명으로 나타남
+    // - transform·opacity 만, 300ms/220ms, 사이트 공통 곡선. 움직임 줄이기면 아무것도 안 함(바로 배치). 정렬 결과·읽는 순서는 그대로
+    const MOVE_MAX = 24, MOVE_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+    let moving = [];
+    const near = (top, bottom) => { const vh = window.innerHeight; return bottom > -vh * 0.25 && top < vh * 1.25; };
+    function snapshotRows() {
+      moving.forEach(a => a.cancel()); moving = [];
+      if (DJ.calm || !Element.prototype.animate) return null;
+      const m = new Map();
+      rows.forEach(r => { if (r.hidden) return; const b = r.getBoundingClientRect(); if (near(b.top, b.bottom)) m.set(r, b.top); });
+      return m;
+    }
+    function playRows(first) {
+      if (!first) return;
+      let n = 0;
+      for (const r of rows) {
+        if (r.hidden) continue;
+        const b = r.getBoundingClientRect();
+        if (!near(b.top, b.bottom)) continue;
+        const was = first.get(r);
+        if (was !== undefined) {
+          const dy = was - b.top;
+          if (Math.abs(dy) < 1) continue;
+          moving.push(r.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 300, easing: MOVE_EASE }));
+        } else moving.push(r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: MOVE_EASE }));
+        if (++n >= MOVE_MAX) break;
+      }
+    }
     table.querySelectorAll("th[data-sort]").forEach((th, col) => {
       th.addEventListener("click", () => {
+        const first = snapshotRows();
         const numeric = th.dataset.sort === "num";
         // 숫자는 큰 값부터, 글자(단지·위치)는 가나다순부터. 한 번 더 누르면 반대로
         const desc = numeric ? !th.classList.contains("sorted-desc") : th.classList.contains("sorted-asc");
@@ -118,6 +149,7 @@
         });
         rows.forEach(r => tbody.appendChild(r));
         reset();
+        playRows(first);
       });
     });
     try {
