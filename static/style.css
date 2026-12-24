@@ -6801,3 +6801,8 @@ html:not(.js) .cg { display: none; }
 @media (max-width: 719px) {
   body[data-page="apt"] .apt-tile-cmp { background: transparent; box-shadow: none; color: var(--text-2); font-weight: 500; }
 }
+
+/* V18 지도 요약(바닥 시트): 누른 핀의 가로 위치(--sh-ox, map.js growFrom)를 기준점으로 살짝 커지며(94%→100%) 올라오고, 닫을 때는 같은 기준점으로 줄어들며 내려감. transform 만, 300ms, 사이트 공통 곡선. 시트 자리·크기·내용은 그대로. 안내가 떠 있으면 --sh-sc=1(확대 없음). 움직임 줄이기면 즉시 */
+.mp-sheet { transform-origin: var(--sh-ox, 50%) 100%; transform: translateY(105%) scale(var(--sh-sc, .94)); transition: transform 300ms cubic-bezier(.22, 1, .36, 1), max-height var(--ux-change, 220ms) var(--ux-ease, ease-out), visibility 0s linear 300ms; }
+.mp-sheet.open { transform: none; transition: transform 300ms cubic-bezier(.22, 1, .36, 1), max-height var(--ux-change, 220ms) var(--ux-ease, ease-out); }
+@media (prefers-reduced-motion: reduce) { .mp-sheet, .mp-sheet.open { transition: none; } }

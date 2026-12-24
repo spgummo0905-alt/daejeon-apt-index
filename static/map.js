@@ -162,10 +162,20 @@
     const m = $("[data-sh-more]"); m.hidden = !on || !!m.dataset.empty;
   }
   function paintFav(s) { const on = DJ.isFav(s), b = $("[data-sh-fav]"); b.setAttribute("aria-pressed", on); b.textContent = on ? "후보에 담았어요 ✓" : "후보에 담기"; }
+  // 시트 확대의 기준점: 누른 핀의 가로 위치(시트 너비 대비 %). 핀이 안 보이거나(목록에서 선택·카카오 지도) 안내가 떠 있으면 확대 없이 기존처럼 올라오기만 함
+  function growFrom(slug) {
+    const guide = document.querySelector('[data-cg][data-state="run"]');
+    const g = pinOf.get(slug), sr = sheet.getBoundingClientRect();
+    let ox = 50;
+    if (g && !km && view === "map" && sr.width) { const r = g.getBoundingClientRect(); if (r.width) ox = Math.max(0, Math.min(100, (r.left + r.width / 2 - sr.left) / sr.width * 100)); }
+    sheet.style.setProperty("--sh-ox", ox.toFixed(1) + "%");
+    sheet.style.setProperty("--sh-sc", guide ? "1" : ".94");
+  }
   function select(s, opts) {
     const c = ALL.find(x => x.s === s); if (!c) return;
     const first = !sel; sel = s; fillSheet(c); if (opts && opts.focus) fromList = true;
     if (sheet.classList.contains("expanded")) setExpanded(true);   // 펼친 채로 다른 핀을 눌러도 유지
+    if (first) growFrom(s);   // 시트가 누른 핀 쪽에서 커지며 올라오도록 기준점을 잡음(닫을 때도 같은 기준점으로 돌아감)
     sheet.classList.add("open");
     if (first) try { history.pushState({ mp: 1 }, ""); } catch (e) {}
     if (view === "list") setView("map");
