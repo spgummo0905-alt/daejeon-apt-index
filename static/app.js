@@ -1832,7 +1832,7 @@
     headerSearch();
     document.querySelectorAll("table[data-trades]").forEach(tradeTable);
     DJ.onView(document.querySelectorAll("[data-reveal]"), e => e.classList.add("in"));
-    DJ.onView(document.querySelectorAll("[data-count]"), e => DJ.countUp(e));
+    DJ.onView(document.querySelectorAll("[data-count]"), e => DJ.countUp(e, e.closest(".stat-strip") ? 400 : undefined));   // 홈 통계 줄은 400ms(움직임 상한). 다른 곳의 숫자 올라가기는 기존 속도 그대로
     document.querySelectorAll("[data-rail]").forEach(rail);
     document.querySelectorAll("[data-clamp]").forEach(clamp);
   });
