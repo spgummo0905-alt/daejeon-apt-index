@@ -6812,3 +6812,11 @@ html:not(.js) .cg { display: none; }
 .icon-btn.pop, .gfav.pop, .btn[data-sh-fav].pop, .apt-cta-plus.pop { animation: fav-pop 300ms var(--ease-out); }
 .apt-cta-plus { display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .icon-btn.pop, .gfav.pop, .btn[data-sh-fav].pop, .apt-cta-plus.pop { animation: none; } }
+
+/* V19 기다림 표시: 실제로 기다리는 동안(aria-busy 검색 버튼·계정에 보내는 중 문구)만 작은 고리가 돎. transform(회전)만, 사이트 공통 곡선. 버튼 너비는 눌리기 전 값 이상으로 고정(JS min-width)이라 옆 칸이 밀리지 않음. 끝났을 때의 표시는 기존 문구·상태 그대로(실패면 오류 문구). 움직임 줄이기면 멈춘 고리 */
+@keyframes dj-spin { to { transform: rotate(360deg); } }
+.sv-work-search .btn[aria-busy="true"]::before, .fm-save.busy::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: dj-spin 800ms cubic-bezier(.22, 1, .36, 1) infinite; }
+/* 기다리는 동안 검색 버튼은 눌리기 전과 같은 너비 그대로 고리만 보임(글자 '검색 중'은 화면 읽기용으로 남아 있고 눈에는 안 보임) */
+.sv-work-search .btn[aria-busy="true"] { font-size: 0; }
+.sv-work-search .btn[aria-busy="true"]::before { margin-right: 0; width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .sv-work-search .btn[aria-busy="true"]::before, .fm-save.busy::before { animation: none; } }

@@ -210,13 +210,13 @@
       const found = el("div", "sv-work-found");
       found.setAttribute("aria-label", "직장 검색 결과");
       let request = 0;
-      input.addEventListener("input", () => { request++; search.disabled = false; search.textContent = "검색"; found.replaceChildren(); message.textContent = ""; });
+      input.addEventListener("input", () => { request++; search.disabled = false; search.removeAttribute("aria-busy"); search.style.width = ""; search.textContent = "검색"; found.replaceChildren(); message.textContent = ""; });
       searchRow.addEventListener("submit", async e => {
         e.preventDefault();
         const query = input.value.trim(), id = ++request;
         found.replaceChildren();
         if (query.length < 2) { message.textContent = "주소나 장소 이름을 두 글자 이상 입력해 주세요."; input.focus(); return; }
-        search.disabled = true; search.textContent = "검색 중"; message.textContent = "주소와 장소를 찾고 있어요…";
+        search.style.width = search.offsetWidth + "px"; search.disabled = true; search.setAttribute("aria-busy", "true"); search.textContent = "검색 중"; message.textContent = "주소와 장소를 찾고 있어요…";
         try {
           const rows = await DJWorkplaces.search(query);
           if (id !== request || !wrap.isConnected) return;
@@ -229,7 +229,7 @@
           });
         } catch (_) {
           if (id === request && wrap.isConnected) message.textContent = "주소 검색에 연결하지 못했어요. 다시 검색하거나 아래 주요 장소에서 골라 주세요.";
-        } finally { if (id === request) { search.disabled = false; search.textContent = "검색"; } }
+        } finally { if (id === request) { search.disabled = false; search.removeAttribute("aria-busy"); search.style.width = ""; search.textContent = "검색"; } }
       });
       if (!DJWorkplaces.available()) {
         input.disabled = search.disabled = true;
