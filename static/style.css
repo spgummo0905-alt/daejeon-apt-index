@@ -6836,3 +6836,6 @@ html:not(.js) .cg { display: none; }
 .thc-table th[data-sort]:not(.th-key) { font-weight: 500; }
 .thc-table th.th-key { font-weight: 800; }
 .thc-table th.th-key:not(.sorted-asc):not(.sorted-desc)::after { content: " ↕" / ""; opacity: .65; }
+
+/* V21 스태거드 스크롤: 화면 아래에서 기다리는 카드는 투명하게 두었다가 화면에 들어올 때 JS(DJ.stagger)가 0.1초 간격으로 보여 줌. 카드 글자·링크는 처음부터 문서에 있음. 움직임 줄이기면 JS 가 아무것도 안 해서 이 규칙은 붙지 않음 */
+.stg-wait { opacity: 0; }

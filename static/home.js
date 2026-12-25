@@ -139,6 +139,9 @@
     }));
     more.addEventListener("click", () => { vlimit += 10; draw(); });
     draw();
+    // 폰에서는 이 구역이 접혀 있어서(display:none) 목록이 처음 화면에 보이는 순간에 한 번만 부름. 거르기·더 보기로 바뀐 목록에는 부르지 않음
+    const vl = document.getElementById("value-list");
+    if (vl && "IntersectionObserver" in window) { const vio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { vio.disconnect(); DJ.stagger(vl.querySelectorAll("li")); } }); vio.observe(vl); }
   }
   // 입주 예정 물량: '다가오는 입주' 더 보기 (모바일에서만 4개 뒤를 접어 둠)
   document.querySelectorAll("[data-mv-toggle]").forEach(btn => {

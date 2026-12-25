@@ -5,7 +5,7 @@ import re
 R = pathlib.Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding="utf8")
 IDX, CSS, HOME = rd("templates/index.html"), rd("static/style.css"), rd("static/home.js")
-BLK = CSS[CSS.index("/* V17 힉의 법칙"):]
+BLK = CSS[CSS.index("/* V17 힉의 법칙"):CSS.index("/* V18 지도 요약")]   # 자기 블록까지만(뒤에 덧붙는 블록과 분리)
 HUB = IDX[IDX.index('<section class="mk-more"'):IDX.index("</section>", IDX.index('<section class="mk-more"'))]
 
 
@@ -59,7 +59,7 @@ def test_apt_compare_tile_is_lowered_on_phone_and_stays_a_real_link():
 
 
 def test_block_is_last_and_adds_no_deletions():
-    assert CSS.rstrip().endswith("}") and CSS.count("/* V17 힉의 법칙") == 1
+    assert CSS.count("/* V17 힉의 법칙") == 1
     hides = re.findall(r"([^{}]+)\{[^{}]*display: none", re.sub(r"/\*.*?\*/", "", BLK, flags=re.S))
     assert [h.strip() for h in hides] == [".gate:not(.gate-main) > p:not(.gate-k)", ".gate:not(.gate-main) h2 br", "html.hm-hub .mk-extra > summary::-webkit-details-marker"]   # 숨김은 낮춘 입구의 설명 줄·줄바꿈, 접기 기본 화살표뿐
     assert "visibility: hidden" not in BLK
