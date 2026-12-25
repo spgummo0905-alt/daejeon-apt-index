@@ -3,7 +3,7 @@ import pathlib, re
 R = pathlib.Path(__file__).resolve().parent.parent
 HTML = (R / "templates/intro.html").read_text(encoding="utf8")
 CSS = (R / "static/style.css").read_text(encoding="utf8")
-B = CSS[CSS.index("/* E3 지역 소개"):]
+B = CSS[CSS.index("/* E3 지역 소개"):CSS.index("/* E4 온보딩")]   # 이 시험은 자기 블록(E3~E3b)까지만 읽음. 뒤에 덧붙는 블록과 분리
 def test_new_hero_only_for_region_intro_not_landing_and_before_old_hero():
     assert "{% if not landing and top %}" in HTML and HTML.index("iv-hero") < HTML.index('class="it-hero')
 def test_order_title_sentence_fan_caption_buttons():
