@@ -6820,3 +6820,7 @@ html:not(.js) .cg { display: none; }
 .sv-work-search .btn[aria-busy="true"] { font-size: 0; }
 .sv-work-search .btn[aria-busy="true"]::before { margin-right: 0; width: 16px; height: 16px; }
 @media (prefers-reduced-motion: reduce) { .sv-work-search .btn[aria-busy="true"]::before, .fm-save.busy::before { animation: none; } }
+
+/* V20 위쪽 메뉴 화살표(찾기·임장 준비)가 열릴 때 돌아가는 속도를 150ms 에서 220ms, 사이트 공통 곡선으로(움직임 규정 200~400ms). 회전(transform)만. 줄이기 설정이면 기존 규칙(없음) 그대로 */
+.tn-btn .ic { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .tn-btn .ic { transition: none; } }
