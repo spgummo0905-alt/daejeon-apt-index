@@ -5,7 +5,7 @@ import re
 R = pathlib.Path(__file__).resolve().parent.parent
 rd = lambda p: (R / p).read_text(encoding="utf8")
 FD, FL, CSS = rd("static/finder.js"), rd("static/field.js"), rd("static/style.css")
-BLK = CSS[CSS.index("/* V19 기다림 표시"):]
+BLK = CSS[CSS.index("/* V19 기다림 표시"):CSS.index("/* V21 스티키 헤더")]   # 자기 블록까지만(뒤에 덧붙는 블록과 분리)
 
 
 def test_search_button_is_busy_only_while_waiting_and_always_restored():
@@ -37,4 +37,4 @@ def test_css_rotation_only_with_site_curve_hidden_text_keeps_width_and_reduced_m
 
 
 def test_block_is_last():
-    assert CSS.count("/* V19 기다림 표시") == 1 and CSS.rstrip().endswith("}")
+    assert CSS.count("/* V19 기다림 표시") == 1

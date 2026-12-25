@@ -1141,6 +1141,32 @@
     }), Object.assign({ threshold: 0.2 }, opts || {}));
     list.forEach(e => io.observe(e));
   };
+  // 스태거드 스크롤: 목록 카드가 0.1초 간격으로 차례로 나타남(처음 한 번만, 보이는 카드 앞쪽 STAGGER_MAX 장까지만).
+  // - 글자·링크는 처음부터 문서에 있음. 보이는 방식(opacity·transform)만 바꿈. 움직임 줄이기·IntersectionObserver 없음이면 아무것도 안 함
+  // - 이미 화면 안에 있는 카드는 바로 차례로, 화면 아래에 있는 앞쪽 카드는 투명하게 두었다가 화면에 들어올 때 차례로(앞쪽 STAGGER_MAX 장만. 뒤쪽 카드는 그냥 보임). 이미 지나친(화면 위쪽) 카드는 건드리지 않음
+  // - 한 번 처리한 카드는 다시 처리하지 않음(WeakSet). 호출하는 쪽이 첫 목록에만 부르고, 정렬·거르기·더 보기로 생긴 카드에는 부르지 않음
+  const STAGGER_MAX = 8, STAGGER_STEP = 100, stagDone = new WeakSet();
+  DJ.stagger = function (els) {
+    if (DJ.calm || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
+    const vh = window.innerHeight, shown = [], waiting = [];
+    for (const e of Array.from(els)) {
+      if (stagDone.has(e) || !e.getClientRects().length) continue;
+      const r = e.getBoundingClientRect();
+      if (r.bottom <= 0) continue;
+      stagDone.add(e); (r.top < vh ? shown : waiting).push(e);
+      if (shown.length + waiting.length >= STAGGER_MAX) break;
+    }
+    const play = (list) => list.forEach((e, k) => { e.classList.remove("stg-wait"); e.animate([{ opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: k * STAGGER_STEP, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }); });
+    play(shown);
+    if (!waiting.length) return;
+    waiting.forEach(e => e.classList.add("stg-wait"));
+    const io = new IntersectionObserver(es => {
+      const now = es.filter(x => x.isIntersecting).map(x => x.target).sort((a, b) => (a.compareDocumentPosition(b) & 4 ? -1 : 1));
+      now.forEach(t => io.unobserve(t)); play(now);
+    }, { rootMargin: "0px 0px -8% 0px" });
+    waiting.forEach(e => io.observe(e));
+    setTimeout(() => { waiting.forEach(e => { e.classList.remove("stg-wait"); io.unobserve(e); }); }, 8000);   // 안전장치: 끝내 화면에 안 들어와도(숨겨진 탭 등) 카드가 투명하게 남지 않음
+  };
   // "+12.3%", "12.7억", "24건" 처럼 숫자 하나가 든 글자를 0부터 그 값까지 올립니다.
   DJ.countUp = function (node, ms) {
     const text = node.textContent;

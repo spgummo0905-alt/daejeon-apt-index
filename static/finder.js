@@ -592,6 +592,7 @@
     const note = works(S).length ? " 직장 위치 조건은 개인 정보라 링크에 담지 않았어요." : "";
     DJ.copy(url).then(ok => DJ.toast(ok ? "링크를 복사했어요" : "복사하지 못했어요", ok ? "받은 사람은 같은 조건으로 시작해요." + note : "주소창의 주소를 직접 복사해 주세요.", 6000));
   });
+  let staggered = false;
   function results() {
     gridBox.removeAttribute("aria-busy");   // 스켈레톤 자리표시는 아래 replaceChildren 에서 지워짐
     const idle = !narrowed();
@@ -624,6 +625,7 @@
     shown = 0;
     page();
     if (!list.length) gridBox.append(relax());
+    else if (!staggered) { staggered = true; DJ.stagger(gridBox.children); }   // 이 화면에서 결과가 처음 나올 때 한 번만(조건을 바꿔 다시 그릴 때는 부르지 않음)
     peek();
     fdUnderlay();
   }
