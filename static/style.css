@@ -6824,3 +6824,15 @@ html:not(.js) .cg { display: none; }
 /* V20 위쪽 메뉴 화살표(찾기·임장 준비)가 열릴 때 돌아가는 속도를 150ms 에서 220ms, 사이트 공통 곡선으로(움직임 규정 200~400ms). 회전(transform)만. 줄이기 설정이면 기존 규칙(없음) 그대로 */
 .tn-btn .ic { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
 @media (prefers-reduced-motion: reduce) { .tn-btn .ic { transition: none; } }
+
+/* V21 스티키 헤더(전체 단지 표): 표를 내려도 열 이름 행이 위에 붙음. 표 위의 '높이 0' 막대(layout 을 밀지 않음)에 열 이름 복제본을 비춤. 색·글꼴은 기존 토큰 그대로, 아래 행이 비치지 않게 불투명 배경 */
+.thc-host { position: sticky; top: 0; z-index: 4; height: 0; }
+.thc-bar { position: absolute; top: 0; left: 0; box-sizing: border-box; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-top: 0; }
+.thc-bar[hidden] { display: none; }
+.thc-table { width: max-content; table-layout: fixed; margin: 0; }
+.thc-table th { box-sizing: border-box; background: var(--surface); border-bottom: 1px solid var(--border); }
+.thc-table th[data-frz] { position: relative; z-index: 2; box-shadow: 1px 0 0 var(--border); }
+.thc-table .col-name, .thc-table .col-place { text-align: left; }
+.thc-table th[data-sort]:not(.th-key) { font-weight: 500; }
+.thc-table th.th-key { font-weight: 800; }
+.thc-table th.th-key:not(.sorted-asc):not(.sorted-desc)::after { content: " ↕" / ""; opacity: .65; }

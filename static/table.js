@@ -164,6 +164,55 @@
     } catch (e) {}
     apply();
   }
+  // 스티키 헤더: 표를 내려도 열 이름 행이 화면 위에 붙어 있음.
+  // 표를 감싼 상자(.table-wrap)는 가로로 밀어 보려고 overflow-x:auto 라서 세로로도 스크롤 상자가 되어, 기존 thead sticky 는 페이지 스크롤에서 붙지 않았음.
+  // 그래서 표 위에 '높이 0' 붙는 막대를 두고 열 이름 복제본을 비춤(보조 도구에는 숨김·누르면 원본 열 이름을 누름 → 정렬·표시는 원본이 그대로 담당).
+  // 표 영역을 벗어나면 자동으로 사라지고, 데스크톱의 위쪽 바로가기 줄(.jump)이 붙어 있으면 그 아래에 붙음. 가로로 밀면 같이 밀리고 '단지' 열은 왼쪽에 고정(폰)
+  (function stickyHead() {
+    const wrap = table.closest(".table-wrap"), thead = table.tHead;
+    if (!wrap || !thead || !thead.rows[0]) return;
+    const ths = Array.from(thead.rows[0].cells);
+    const host = document.createElement("div"); host.className = "thc-host"; host.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("div"); bar.className = "thc-bar"; bar.hidden = true;
+    const inner = document.createElement("table"); inner.className = "thc-table";
+    const head = thead.cloneNode(true); inner.append(head); bar.append(inner); host.append(bar);
+    wrap.before(host);
+    const cs = Array.from(head.rows[0].cells);
+    cs.forEach((c, i) => c.addEventListener("click", () => ths[i].click()));
+    const mirror = () => cs.forEach((c, i) => { c.className = ths[i].className; });
+    new MutationObserver(mirror).observe(thead, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    mirror();
+    let on = false, ticking = false;
+    const offset = () => { const j = document.querySelector(".jump"); return j && j.offsetHeight && getComputedStyle(j).position === "sticky" ? j.offsetHeight : 0; };
+    const slide = () => {
+      const sl = wrap.scrollLeft;
+      inner.style.transform = "translateX(" + (-sl) + "px)";
+      cs.forEach(c => { if (c.dataset.frz) c.style.transform = "translateX(" + sl + "px)"; });
+    };
+    const sync = () => {
+      bar.style.width = wrap.offsetWidth + "px"; inner.style.width = table.offsetWidth + "px";
+      ths.forEach((t, i) => {
+        const st = getComputedStyle(t), c = cs[i];
+        c.style.display = st.display; c.style.width = t.getBoundingClientRect().width + "px";
+        c.style.padding = st.padding; c.style.textAlign = st.textAlign; c.style.fontSize = st.fontSize;
+        if (st.position === "sticky" && st.left !== "auto") { c.dataset.frz = "1"; c.style.left = st.left; } else { delete c.dataset.frz; c.style.transform = ""; }
+      });
+      slide();
+    };
+    const place = () => {
+      ticking = false;
+      const off = offset(), hr = thead.getBoundingClientRect(), tr = table.getBoundingClientRect();
+      const show = table.offsetParent !== null && hr.height > 0 && hr.top < off && tr.bottom > off;
+      host.style.top = off + "px";
+      if (show !== on) { on = show; bar.hidden = !show; if (show) sync(); }
+      if (show) bar.style.transform = "translateY(" + Math.min(0, Math.round(tr.bottom - off - bar.offsetHeight)) + "px)";   // 표 끝에서는 표와 함께 밀려 올라가며 사라짐
+    };
+    const soon = () => { if (!ticking) { ticking = true; requestAnimationFrame(place); } };
+    addEventListener("scroll", soon, { passive: true }); addEventListener("resize", () => { soon(); if (on) sync(); });
+    wrap.addEventListener("scroll", () => { if (on) slide(); }, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (on) sync(); }).observe(table);   // 1천 줄이 들어와 열 너비가 바뀔 때
+    place();
+  })();
   if (table.hasAttribute("data-lazy")) {
     // 전체 단지 줄(1천 줄 넘게)은 첫 화면에 필요 없어서, 화면이 한가할 때 만듭니다 (휴대폰 첫 화면이 빨라짐).
     // 지역으로 들어오거나 표 근처로 내려오면 바로 만듭니다.
