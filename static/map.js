@@ -291,6 +291,7 @@
     else if (b.hasAttribute("data-mp-unk")) { setView("list"); const h = listBox.querySelector(".mp-unk-h"); if (h) { h.setAttribute("tabindex", "-1"); h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }
     else if (b.hasAttribute("data-sh-fav")) {
       if (sel) { const s = sel, was = DJ.isFav(s), now = DJ.toggleFav(s); paintFav(s); const c = ALL.find(x => x.s === s);
+        if (now && !was) DJ.popOnce(b);
         if (now && !was && DJ.toastUndo) DJ.toastUndo((c ? c.n : "단지") + " 후보에 담았어요", "", () => { if (DJ.isFav(s)) DJ.toggleFav(s); if (sel === s) paintFav(s); }); }
     }
     else if (b.dataset.band != null) { band = +b.dataset.band; paintBand(); bandOpen(false); bandBtn.focus({ preventScroll: true }); build(); }

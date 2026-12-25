@@ -57,7 +57,7 @@
       b.addEventListener("click", e => {
         e.preventDefault(); e.stopPropagation();
         const was = DJ.isFav(c.s), now = DJ.toggleFav(c.s); paint();
-        if (!DJ.calm) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+        if (now && !was) DJ.popOnce(b);   // 실제로 담긴 순간에만
         // 담은 직후 3.5초 동안 '취소' (UX v2). 로그인 안내 등으로 상태가 안 바뀌었으면 알리지 않음
         if (now && !was && DJ.toastUndo) DJ.toastUndo(c.n + " 관심 단지에 담았어요", "", () => { if (DJ.isFav(c.s)) DJ.toggleFav(c.s); paint(); });
       });

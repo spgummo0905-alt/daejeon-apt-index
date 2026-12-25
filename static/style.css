@@ -6806,3 +6806,9 @@ html:not(.js) .cg { display: none; }
 .mp-sheet { transform-origin: var(--sh-ox, 50%) 100%; transform: translateY(105%) scale(var(--sh-sc, .94)); transition: transform 300ms cubic-bezier(.22, 1, .36, 1), max-height var(--ux-change, 220ms) var(--ux-ease, ease-out), visibility 0s linear 300ms; }
 .mp-sheet.open { transform: none; transition: transform 300ms cubic-bezier(.22, 1, .36, 1), max-height var(--ux-change, 220ms) var(--ux-ease, ease-out); }
 @media (prefers-reduced-motion: reduce) { .mp-sheet, .mp-sheet.open { transition: none; } }
+
+/* V19 담기 반응: 실제로 담긴 순간에만(JS DJ.popOnce) 톡 튀는 반응. transform 만, 300ms, 사이트 공통 곡선(스프링 곡선·420ms 에서 규정 안으로). 별 모양·색·크기는 그대로. 움직임 줄이기면 없음 */
+@keyframes fav-pop { 0% { transform: scale(1); } 40% { transform: scale(1.22); } 100% { transform: scale(1); } }
+.icon-btn.pop, .gfav.pop, .btn[data-sh-fav].pop, .apt-cta-plus.pop { animation: fav-pop 300ms var(--ease-out); }
+.apt-cta-plus { display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .icon-btn.pop, .gfav.pop, .btn[data-sh-fav].pop, .apt-cta-plus.pop { animation: none; } }

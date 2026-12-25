@@ -127,6 +127,8 @@
   // ---------- 찜 / 최근 본 ----------
   DJ.favs = () => DJ.locked() ? [] : load("favs", []);
   DJ.isFav = s => DJ.favs().includes(s);
+  // 눌렀을 때 한 번 톡 튀는 반응(transform 만). 움직임 줄이기면 아무것도 안 함. 호출하는 쪽이 '성공했을 때만' 부름
+  DJ.popOnce = function (el) { if (DJ.calm || !el) return; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); };
   DJ.toggleFav = function (s) {
     if (DJ.askLogin("관심 단지")) return DJ.isFav(s);
     let f = DJ.favs();
@@ -776,8 +778,8 @@
       const paint = () => { const on = DJ.isFav(c.s); b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", on ? `${c.n} 관심 단지에서 빼기` : `${c.n} 관심 단지에 담기`); b.title = on ? "관심 단지에서 빼기" : "관심 단지에 담기"; };
       b.addEventListener("click", e => {
         e.preventDefault(); e.stopPropagation();
-        DJ.toggleFav(c.s); paint();
-        if (!DJ.calm) { b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
+        const was = DJ.isFav(c.s), now = DJ.toggleFav(c.s); paint();
+        if (now && !was) DJ.popOnce(b);   // 실제로 담긴 순간에만(저장 실패·로그인 안내·100곳 초과에서는 반응 없음)
       });
       paint();
       foot.append(b);
@@ -1101,7 +1103,7 @@
           const added = on && !was;   // 저장이 실패하면 예전 상태 그대로라서 '저장했다'고 알리지 않음
           if (added) DJ.watchSeen(now);   // 지금부터 바뀌는 것을 새 소식으로
           paint(on);
-          if (added && !DJ.calm) { fav.classList.remove("pop"); void fav.offsetWidth; fav.classList.add("pop"); }
+          if (added) DJ.popOnce(fav);
           if (added) {
             DJ.checkBadges();
             // 둘 이상 모이면 바로 비교로 (이 지역에 있는 단지만 셈. 누르기 전에는 이동하지 않음)
@@ -1653,7 +1655,7 @@
         const mark = b.querySelector(".apt-cta-plus"); if (mark) mark.textContent = on ? "✓" : "＋";   // 담긴 뒤에는 + 대신 ✓
       });
     };
-    btns.forEach(b => b.addEventListener("click", () => { base.click(); setTimeout(paint, 60); setTimeout(paint, 400); }));
+    btns.forEach(b => b.addEventListener("click", () => { const was = base.getAttribute("aria-pressed") === "true"; base.click(); setTimeout(paint, 60); setTimeout(paint, 400); if (!was) setTimeout(() => { if (base.getAttribute("aria-pressed") === "true") btns.forEach(x => DJ.popOnce(x.querySelector(".apt-cta-plus"))); }, 70); }));   // 담기가 실제로 확인된 뒤에만 ✓ 가 톡
     new MutationObserver(paint).observe(base, { attributes: true, attributeFilter: ["aria-pressed", "class"] });
     document.addEventListener("dj:course", paint);
     paint(); bar.hidden = false; if (inline) inline.hidden = false;
