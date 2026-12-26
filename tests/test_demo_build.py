@@ -57,8 +57,8 @@ def test_share_tags_and_sitemap(tmp_path):
     assert 'property="og:title" content="데모단지 01 · 지수' in page
     assert (out / "static" / "og" / "daejeon.jpg").exists() and (out / "static" / "brand" / "favicon-48.png").exists()
     sitemap = (out / "sitemap.xml").read_text(encoding="utf-8")
-    # 단지 61곳 + 지역 첫 화면·산출 방법·집감 옥상·역세권·랭킹·테마 (도구·개인 화면과 지역 인트로는 noindex 라 빠짐)
-    assert sitemap.count("<url>") == 61 + 6 and f"<loc>{base}apt/DEMO-0001</loc>" in sitemap
+    # 단지 51곳(61곳 중 거래 드문 소규모·원룸형 10곳은 사이트맵에서만 뺌) + 지역 첫 화면·산출 방법·집감 옥상·역세권·랭킹·테마 (도구·개인 화면과 지역 인트로는 noindex 라 빠짐)
+    assert sitemap.count("<url>") == 51 + 6 and f"<loc>{base}apt/DEMO-0001</loc>" in sitemap
     for gone in ("compare", "finder", "my", "cards", "intro", "projects"):
         assert f"<loc>{base}{gone}</loc>" not in sitemap
     assert f"Sitemap: {base}sitemap.xml" in (out / "robots.txt").read_text(encoding="utf-8")

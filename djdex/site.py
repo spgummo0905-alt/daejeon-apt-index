@@ -746,7 +746,7 @@ def build(table: pd.DataFrame, hist: pd.DataFrame, trades: pd.DataFrame, meta: d
     write_complexes(out_dir, [r for r in rows if r["small"]], factors, name="small.json")
     write_sitemap(out_dir, cfg.site.get("base_url", ""),
                   [f"{n}.html" for n in APP_PAGES + (["stations"] if _transit(cfg)["page"] else []) + ["rank", "themes"]
-                   if n not in NOINDEX_PAGES] + [f"apt/{r['slug']}.html" for r in rows],
+                   if n not in NOINDEX_PAGES] + [f"apt/{r['slug']}.html" for r in rows if not r["small"]],   # 거래가 드문 소규모·원룸형은 사이트맵에서만 뺌(페이지·링크·색인 설정은 그대로)
                   [g.get("url", "") for g in _regions(cfg)])
     return len(rows)
 
