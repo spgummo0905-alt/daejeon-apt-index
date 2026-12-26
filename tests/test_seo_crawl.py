@@ -80,7 +80,9 @@ def test_pages_people_read_stay_indexable(plain):
         assert _robots(page.read_text(encoding="utf-8")) == [], name
     for need in ("", "methodology", "rank", "themes", "rooftop"):
         assert f"<loc>{BASE}{need}</loc>" in sitemap
-    assert f"<loc>{BASE}apt/A</loc>" in sitemap
+    # 단지 A 는 거래 2건짜리 소규모라 사이트맵에서만 빠짐. 페이지 자체는 검색 허용(noindex 없음)이고 링크로 그대로 접근됨
+    assert f"<loc>{BASE}apt/A</loc>" not in sitemap
+    assert _robots((plain / "apt" / "A.html").read_text(encoding="utf-8")) == []
 
 
 def test_regional_intro_is_not_the_root_page(demo):
