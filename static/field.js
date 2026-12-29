@@ -405,6 +405,31 @@
     }).catch(() => DJ.toast("다녀온 것으로 기록했어요", "관심 화면의 임장 노트에서 다시 볼 수 있어요."));
   }
 
+  // 코스 완주 색종이: 코스(2곳 이상)의 모든 단지에 '다녀온 날'이 저장된 바로 그 순간, 완료 카드 위에서 작게 한 번.
+  // - 방금 저장이 확인된 '다녀왔어요'일 때만 부름(저장 실패·되돌림에서는 아님). 같은 코스는 이 탭에서 한 번만(sessionStorage), 움직임 줄이기면 없음
+  // - 조각 12개, 가는 직사각형, 브랜드 색 네 가지. transform·opacity 만, 600ms(퍼지는 데 400ms + 사라지는 데 200ms), 사이트 공통 곡선. 누를 수 없고 화면 읽기 도구에는 숨김
+  function courseConfetti() {
+    if (DJ.calm || !Element.prototype.animate) return;
+    DJ.data().then(d => {
+      const stops = DJ.courseStops(d).stops;
+      if (stops.length < 2 || !stops.every(c => (DJ.visit(c.s) || {}).d)) return;
+      const key = "djdex:confetti:" + stops.map(c => c.s).sort().join(",");
+      try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) { return; }
+      const card = document.querySelector(".fm-done:not([hidden])"); if (!card) return;
+      const box = el("span", "cf-box"); box.setAttribute("aria-hidden", "true");
+      const pieces = [];
+      for (let i = 0; i < 12; i++) {
+        const a = (-90 + (i - 5.5) * 14) * Math.PI / 180, r = 70 + (i % 4) * 22;   // 위쪽으로 부채꼴로 퍼짐
+        const x = Math.cos(a) * r, y = Math.sin(a) * r;
+        const c = el("i", "cf-p cf-" + (i % 4)); box.append(c);
+        pieces.push(c.animate([{ transform: "translate(0, 0) rotate(0deg)", opacity: 1 }, { transform: `translate(${x}px, ${y + 46}px) rotate(${(i % 2 ? 1 : -1) * (120 + i * 17)}deg)`, opacity: 1, offset: 0.67 }, { transform: `translate(${x * 1.08}px, ${y + 70}px) rotate(${(i % 2 ? 1 : -1) * (160 + i * 17)}deg)`, opacity: 0 }], { duration: 600, delay: i * 12, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "both" }));
+      }
+      card.append(box);
+      Promise.all(pieces.map(a => a.finished.catch(() => {}))).then(() => box.remove());
+      setTimeout(() => box.remove(), 2500);   // 안전장치
+    }).catch(() => {});
+  }
+
   // 5. 메모와 '다녀왔어요'
   function memo() {
     const s = section("단지 공통 메모", "여러 번 방문해도 계속 참고할 내용을 적어 두세요. 이번 방문만의 느낌은 아래 날짜별 기록에 따로 남길 수 있어요.");
@@ -505,6 +530,7 @@
       paint(!was);
       done.hidden = true;
       if (!was) showDone();   // 완료 카드: 저장이 확인된 뒤 켠 순간에만
+      if (!was) courseConfetti();   // 코스의 마지막 단지까지 다녀온 순간에만(아래 조건 참고)
       if (!was) nextAfterVisit();   // '다녀왔어요'를 켠 순간에만. 끌 때는 아무 안내도 하지 않음
     });
     paint();
