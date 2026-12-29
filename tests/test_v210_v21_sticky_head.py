@@ -5,7 +5,7 @@ import re
 R = pathlib.Path(__file__).resolve().parent.parent
 TJ, CSS = (R / "static/table.js").read_text(encoding="utf8"), (R / "static/style.css").read_text(encoding="utf8")
 FN = TJ[TJ.index("(function stickyHead()"):TJ.index('  if (table.hasAttribute("data-lazy")) {')]
-BLK = CSS[CSS.index("/* V21 스티키 헤더"):]
+BLK = CSS[CSS.index("/* V21 스티키 헤더"):CSS.index("/* V21 스태거드")]   # 자기 블록까지만
 
 
 def test_clone_is_hidden_from_assistive_tech_and_clicks_forward_to_the_real_header():
@@ -40,4 +40,4 @@ def test_css_is_zero_height_host_with_opaque_token_background_and_no_layout_push
 
 def test_original_header_and_sort_logic_untouched():
     assert 'table.querySelectorAll("th[data-sort]").forEach((th, col) => {' in TJ
-    assert CSS.count("/* V21 스티키 헤더") == 1 and CSS.rstrip().endswith("}")
+    assert CSS.count("/* V21 스티키 헤더") == 1

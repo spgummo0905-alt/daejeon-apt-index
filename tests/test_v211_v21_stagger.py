@@ -29,5 +29,5 @@ def test_only_first_render_calls_it_not_sort_filter_or_more():
 
 
 def test_css_only_hides_waiting_cards_and_text_stays_in_dom():
-    blk = CSS[CSS.index("/* V21 스태거드"):]
-    assert ".stg-wait { opacity: 0; }" in blk and "display" not in re.sub(r"/\*.*?\*/", "", blk, flags=re.S) and CSS.rstrip().endswith("}")
+    blk = CSS[CSS.index("/* V21 스태거드"):CSS.index("/* V24 코스 완주")]   # 자기 블록까지만
+    assert ".stg-wait { opacity: 0; }" in blk and "display" not in re.sub(r"/\*.*?\*/", "", blk, flags=re.S)

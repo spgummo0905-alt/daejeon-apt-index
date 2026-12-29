@@ -6839,3 +6839,10 @@ html:not(.js) .cg { display: none; }
 
 /* V21 스태거드 스크롤: 화면 아래에서 기다리는 카드는 투명하게 두었다가 화면에 들어올 때 JS(DJ.stagger)가 0.1초 간격으로 보여 줌. 카드 글자·링크는 처음부터 문서에 있음. 움직임 줄이기면 JS 가 아무것도 안 해서 이 규칙은 붙지 않음 */
 .stg-wait { opacity: 0; }
+
+/* V24 코스 완주 색종이(JS courseConfetti): 완료 카드 위쪽 가운데에서 가는 조각 12개가 위로 퍼졌다 가라앉으며 사라짐. 조각은 눌리지 않고 자리를 차지하지 않음(absolute) → 레이아웃 밀림 없음. 색은 기존 브랜드 색(초록·민트·금·크림) */
+.fm-done { position: relative; }
+.cf-box { position: absolute; left: 50%; top: 34px; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.cf-p { position: absolute; left: -3px; top: -6px; display: block; width: 6px; height: 12px; border-radius: 1px; opacity: 0; }
+.cf-0 { background: #13795b; } .cf-1 { background: #6fd1ae; } .cf-2 { background: #d9a93f; } .cf-3 { background: #f7f4ec; box-shadow: 0 0 0 1px rgba(19, 121, 91, .35); }
+@media (prefers-reduced-motion: reduce) { .cf-box { display: none; } }
